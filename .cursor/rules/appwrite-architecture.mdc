@@ -1,0 +1,603 @@
+# Appwrite Architecture & Implementation Guide
+
+This document outlines the comprehensive Appwrite implementation in the Thinkly project, covering client setup, providers, services, cloud functions, and best practices.
+
+## 🏗️ **Core Architecture Overview**
+
+### Provider Pattern Structure
+The project follows a layered provider architecture for Appwrite services:
+
+```
+lib/providers/
+├── appwrite_client_provider.dart      # Base client configuration
+├── appwrite_account_provider.dart     # Authentication & account management
+├── appwrite_database_provider.dart    # Database operations
+├── appwrite_storage_provider.dart     # File storage operations
+├── appwrite_functions_provider.dart   # Cloud functions
+└── appwrite_realtime_provider.dart    # Real-time subscriptions
+```
+
+### Service Layer Pattern
+Each feature implements services that consume Appwrite providers:
+
+```
+lib/features/{feature}/services/
+├── auth_service.dart                  # Authentication operations
+├── subscription_service.dart          # Subscription management
+├── space_service.dart                 # Space operations
+├── post_service.dart                  # Post management
+└── live_chat_service.dart            # Real-time chat
+```
+
+## 🔧 **Client Configuration**
+
+### Base Client Setup
+```dart
+// lib/providers/appwrite_client_provider.dart
+@Riverpod(keepAlive: true)
+class AppwriteClient extends _$AppwriteClient {
+  @override
+  Client build() {
+    return Client(endPoint: endPoint, selfSigned: false)
+      ..setProject(projectId);
+  }
+}
+```
+
+### Configuration Constants
+```dart
+// lib/config/constants.dart
+const String endPoint = 'https://apiv2.thinkly.me/v1';
+const String projectId = '66853ba40007f0b6a9fc';
+const String database = '66792de90039f612760f';
+
+// Collection IDs
+const String profileCOL = '66792edf002601e1ae43';
+const String spaceCOL = '667932d800036a490975';
+const String postCOL = '66793bc2003b40d5e1b6';
+const String subscriptionCOL = '66c6b6c300331ca852f4';
+const String notificationCOL = "66da8204001205cdfcb5";
+
+// Storage Bucket IDs
+const String avatarBucketID = '6687ce6e001dd4266545';
+const String spaceBucketID = '6694ce870038e25de6c1';
+const String postBucketID = '6687ce5f0032925883e9';
+```
+
+## 🔐 **Authentication & Account Management**
+
+### Account Provider Pattern
+```dart
+// lib/providers/appwrite_account_provider.dart
+@riverpod
+class AppwriteAccount extends _$AppwriteAccount {
+  @override
+  Account build() => Account(ref.read(appwriteClientProvider));
+}
+```
+
+### Authentication Service Implementation
+```dart
+// lib/features/auth/services/auth_service.dart
+class AuthService {
+  final Account account;
+  final Databases databases;
+  final Storage storage;
+  
+  // User authentication
+  Future<ThinklyUser?> login(String email, String password) async {
+    try {
+      await account.createEmailPasswordSession(
+        password: password,
+        email: email,
+      );
+      return getUser();
+    } on AppwriteException catch (e) {
+      Utils.debLog(e.message);
+      Utils.toast(e.message ?? "");
+      return null;
+    }
+  }
+
+  // Guest authentication with magic URL
+  Future<ThinklyUser?> loginGuestUsingSessionAndGetLive(
+    String userId, String secret) async {
+    try {
+      await account.createSession(userId: userId, secret: secret);
+      final user = await getUser();
+      final live = await _getGuestLive(databases, userId);
+      return user?.copyWith(live: live);
+    } on AppwriteException catch (e) {
+      Utils.debLog("=====>> ${e.message}");
+      Utils.toast(e.message ?? "");
+      return null;
+    }
+  }
+
+  // Profile management
+  Future<Profile?> getProfile() async {
+    try {
+      final user = await account.get();
+      final docs = await databases.listDocuments(
+        databaseId: database,
+        collectionId: profileCOL,
+        queries: [Query.equal('user_id', user.$id)],
+      );
+      if (docs.total != 1) return null;
+      return Profile.fromJson(docs.documents.first.data);
+    } on AppwriteException catch (e) {
+      Utils.debLog(e.message);
+      Utils.toast(e.message ?? "");
+      return null;
+    }
+  }
+}
+```
+
+## 🗄️ **Database Operations**
+
+### Database Provider Pattern
+```dart
+// lib/providers/appwrite_database_provider.dart
+@riverpod
+class AppwriteDatabase extends _$AppwriteDatabase {
+  @override
+  Databases build() => Databases(ref.read(appwriteClientProvider));
+}
+```
+
+### Database Service Implementation
+```dart
+// Example: Subscription Service
+class SubscriptionService {
+  final Databases databases;
+  final Storage storage;
+  
+  Future<List<Subscription>> getSubscriptionsByUserId(String userId) async {
+    try {
+      final docs = await databases.listDocuments(
+        databaseId: database,
+        collectionId: subscriptionCOL,
+        queries: [Query.equal('user_id', userId)],
+      );
+      if (docs.total == 0) return [];
+      
+      final subs = await Future.wait(docs.documents.map((e) async {
+        final sub = Subscription.fromJson(e.data);
+        final space = await SpaceService(databases: databases, storage: storage)
+            .getSpaceByID(sub.spaceID);
+        return sub.copyWith(space: space);
+      }));
+      return subs;
+    } catch (e) {
+      return [];
+    }
+  }
+
+  Future<bool> addToSubscription(String userId, String spaceId) async {
+    try {
+      final sub = Subscription(
+        userID: userId,
+        spaceID: spaceId,
+        subscriptionDate: DateTime.now(),
+        subscriptionType: ThinklyContentType.FREE,
+      );
+      await databases.createDocument(
+        databaseId: database,
+        collectionId: subscriptionCOL,
+        documentId: ID.unique(),
+        data: sub.toJson(),
+        permissions: [
+          Permission.delete(Role.user(userId)),
+          Permission.update(Role.user(userId)),
+        ],
+      );
+      return true;
+    } catch (e) {
+      Utils.debLog(e);
+      return false;
+    }
+  }
+}
+```
+
+## 📁 **File Storage Operations**
+
+### Storage Provider Pattern
+```dart
+// lib/providers/appwrite_storage_provider.dart
+@riverpod
+class AppwriteStorage extends _$AppwriteStorage {
+  @override
+  Storage build() => Storage(ref.read(appwriteClientProvider));
+}
+```
+
+### File Upload Implementation
+```dart
+// Example: User Avatar Upload
+Future<String?> uploadUserImage(InputFile file, String userID, [String? fileID]) async {
+  final newFileId = ID.unique();
+
+  try {
+    if (fileID != null) {
+      try {
+        await storage.deleteFile(bucketId: avatarBucketID, fileId: fileID);
+      } catch (e) {
+        Utils.debLog('Failed to delete file: $e');
+      }
+
+      await storage.createFile(
+        bucketId: avatarBucketID,
+        fileId: newFileId,
+        file: file,
+        permissions: [
+          Permission.delete(Role.user(userID)),
+          Permission.update(Role.user(userID)),
+        ],
+      );
+      return newFileId;
+    }
+
+    await storage.createFile(
+      bucketId: avatarBucketID,
+      fileId: newFileId,
+      file: file,
+    );
+    return newFileId;
+  } catch (e) {
+    Utils.debLog(e);
+    return null;
+  }
+}
+```
+
+## ⚡ **Real-time Subscriptions**
+
+### Realtime Provider Pattern
+```dart
+// lib/providers/appwrite_realtime_provider.dart
+@riverpod
+class AppwriteRealtime extends _$AppwriteRealtime {
+  @override
+  Realtime build() => Realtime(ref.read(appwriteClientProvider));
+}
+```
+
+### Real-time Implementation Examples
+```dart
+// Live Chat Subscription
+static RealtimeSubscription subscribeLiveMessages(Realtime realtime) {
+  return realtime.subscribe([
+    'databases.$database.collections.$liveChatCOL.documents'
+  ]);
+}
+
+// User Account Monitoring
+void liveUsercheck() {
+  final realtime = ref.read(appwriteRealtimeProvider);
+  final accSub = realtime.subscribe(['account']);
+  
+  accSub.stream.listen((response) async {
+    if (response.events.contains('users.*.delete')) {
+      await logout();
+      ref.invalidate(appStartupProvider);
+    }
+  });
+
+  ref.onDispose(() async {
+    await accSub.close();
+  });
+}
+
+// Live Stream Updates
+Future<void> _initRealTime() async {
+  final rs = LiveService.subscribeLive(_realtime);
+  final st = rs.stream.listen((event) {
+    Utils.debLog("Live triggered ${event.timestamp}");
+    final live = Live.fromJson(event.payload);
+    // Handle real-time updates
+  });
+
+  ref.onDispose(() async {
+    await st.cancel();
+  });
+}
+```
+
+## ☁️ **Cloud Functions**
+
+### Function Provider Pattern
+```dart
+// lib/providers/appwrite_functions_provider.dart
+@riverpod
+class AppwriteFunction extends _$AppwriteFunction {
+  @override
+  Functions build() => Functions(ref.read(appwriteClientProvider));
+}
+```
+
+### Cloud Function Examples
+
+#### User Session Creation
+```dart
+// server/appwrite/functions/on_user_create_session/lib/main.dart
+Future<dynamic> main(final context) async {
+  final client = Client()
+      .setEndpoint(Platform.environment['ENDPOINT']!)
+      .setProject(Platform.environment['APPWRITE_FUNCTION_PROJECT_ID'])
+      .setKey(Platform.environment['APPWRITE_API_KEY']);
+      
+  final database = Databases(client);
+  final users = Users(client);
+  final session = Session.fromMap(context.req.bodyJson);
+  final user = await getUser(users, session.userId);
+  
+  if (user == null) return context.res.json({"message": "No user found!"});
+
+  final Profile profile = Profile(
+    userID: user.$id,
+    emailID: user.email,
+    handle: user.email,
+    username: user.name,
+    loginSource: LoginSource.GOOGLE,
+  );
+  
+  final res = await createOrUpdateProfile(database, profile);
+  if (res) return context.res.send("Profile Created!!");
+  return context.res.send("Profile Already exists!!");
+}
+```
+
+#### Post Creation Notification
+```dart
+// server/appwrite/functions/on_post_create/lib/main.dart
+Future<dynamic> main(final context) async {
+  final client = Client()
+      .setEndpoint(Platform.environment['ENDPOINT']!)
+      .setProject(Platform.environment['APPWRITE_FUNCTION_PROJECT_ID'])
+      .setKey(Platform.environment['APPWRITE_API_KEY']);
+      
+  final databases = Databases(client);
+  final post = Post.fromJson(context.req.bodyJson);
+  
+  // Fetch space information
+  final spaceDoc = await databases.getDocument(
+    databaseId: databaseID,
+    collectionId: spaceCOL,
+    documentId: post.spaceId,
+  );
+
+  // Get all subscribers with pagination
+  Set<Subscription> allSubscribers = {};
+  String? nextCursor;
+  int pageSize = 25;
+
+  do {
+    final subs = await databases.listDocuments(
+      databaseId: databaseID,
+      collectionId: subCOL,
+      queries: [
+        Query.equal('space_id', post.spaceId),
+        if (nextCursor != null) Query.cursorAfter(nextCursor),
+      ],
+    );
+
+    final subList = subs.documents.map((e) => Subscription.fromJson(e.data)).toList();
+    allSubscribers.addAll(subList);
+
+    if (subs.documents.isNotEmpty) {
+      nextCursor = subs.documents.last.$id;
+    } else {
+      nextCursor = null;
+    }
+  } while (nextCursor != null && allSubscribers.length % pageSize == 0);
+
+  // Create notification
+  final notification = Notification(
+    title: post.title?.length > 500 ? post.title!.substring(0, 500) : post.title ?? "",
+    spaceId: post.spaceId,
+    recipients: allSubscribers.map((e) => e.userID).toList(),
+    postId: post.id,
+    subtitle: post.description?.length > 500 ? post.description!.substring(0, 500) : post.description ?? "",
+    spaceName: spaceDoc.data['name'],
+  );
+
+  await databases.createDocument(
+    databaseId: databaseID,
+    collectionId: notificationCOL,
+    documentId: ID.unique(),
+    data: notification.toJson(),
+  );
+
+  return context.res.json({"success": "true"});
+}
+```
+
+## 🚀 **Best Practices & Patterns**
+
+### 1. Error Handling
+```dart
+try {
+  final result = await databases.createDocument(/* ... */);
+  return result;
+} on AppwriteException catch (e) {
+  Utils.debLog(e.message);
+  Utils.toast(e.message ?? "");
+  return null;
+} catch (e) {
+  Utils.debLog(e);
+  return null;
+}
+```
+
+### 2. Permission Management
+```dart
+// User-specific permissions
+permissions: [
+  Permission.delete(Role.user(userId)),
+  Permission.update(Role.user(userId)),
+  Permission.read(Role.user(userId)),
+]
+
+// Public read permissions
+permissions: [
+  Permission.read(Role.any()),
+  Permission.create(Role.users()),
+]
+```
+
+### 3. Query Optimization
+```dart
+// Use indexes for efficient queries
+queries: [
+  Query.equal('user_id', userId),
+  Query.limit(25),
+  Query.orderDesc('created_date'),
+]
+
+// Pagination with cursors
+queries: [
+  Query.limit(pageSize),
+  if (cursor != null) Query.cursorAfter(cursor),
+]
+```
+
+### 4. Real-time Subscription Management
+```dart
+// Always dispose subscriptions
+ref.onDispose(() async {
+  await subscription.close();
+});
+
+// Handle connection errors
+subscription.stream.listen(
+  (event) => handleEvent(event),
+  onError: (error) => handleError(error),
+);
+```
+
+### 5. Cloud Function Best Practices
+```dart
+// Use environment variables for configuration
+final client = Client()
+    .setEndpoint(Platform.environment['ENDPOINT']!)
+    .setProject(Platform.environment['APPWRITE_FUNCTION_PROJECT_ID'])
+    .setKey(Platform.environment['APPWRITE_API_KEY']);
+
+// Implement proper logging
+context.log("Processing user: ${user.$id}");
+
+// Handle errors gracefully
+try {
+  // Function logic
+} catch (e) {
+  context.log("Error: $e");
+  return context.res.json({"error": e.toString()});
+}
+```
+
+## 🔧 **Development & Deployment**
+
+### Local Development Setup
+```yaml
+# server/appwrite/docker-compose.yml
+services:
+  appwrite:
+    image: appwrite/appwrite:1.5.7
+    container_name: appwrite
+    environment:
+      - _APP_ENV
+      - _APP_DOMAIN
+      - _APP_SMTP_HOST=smtp-relay.brevo.com
+      - _APP_SMTP_PORT=587
+      - _APP_SMTP_SECURE=tls
+    ports:
+      - "2021:80"
+      - "2022:443"
+```
+
+### Function Deployment
+```bash
+# Deploy functions
+cd server/appwrite/functions/function_name
+dart pub get
+# Deploy via Appwrite Console or CLI
+```
+
+### Configuration Management
+```dart
+// Environment-specific configuration
+const String endPoint = kDebugMode 
+    ? 'http://localhost:2021/v1'
+    : 'https://apiv2.thinkly.me/v1';
+```
+
+## 📊 **Database Schema Overview**
+
+### Core Collections
+- **Profile**: User profiles with interests, verification status
+- **Space**: Community spaces with subscription types
+- **Post**: Content posts with reactions and discussions
+- **Subscription**: User-space relationships
+- **Notification**: Push notification data
+- **Live**: Live streaming sessions
+- **Chat**: Real-time chat messages
+
+### Key Indexes
+- User ID lookups for subscriptions
+- Space ID filtering for posts
+- Created date sorting for feeds
+- Full-text search on user IDs
+
+## 🎯 **Common Use Cases**
+
+### 1. User Authentication Flow
+```dart
+// Login → Get Profile → Check Onboarding → Navigate
+final user = await authService.login(email, password);
+if (user != null) {
+  final profile = await authService.getProfile();
+  if (profile?.interests.isEmpty ?? true) {
+    // Redirect to onboarding
+  } else {
+    // Navigate to home
+  }
+}
+```
+
+### 2. Real-time Data Updates
+```dart
+// Subscribe to collection changes
+final subscription = realtime.subscribe([
+  'databases.$database.collections.$postCOL.documents'
+]);
+
+subscription.stream.listen((event) {
+  if (event.events.contains('create')) {
+    // Handle new post
+  } else if (event.events.contains('update')) {
+    // Handle post update
+  }
+});
+```
+
+### 3. File Upload with Permissions
+```dart
+// Upload with user-specific permissions
+final fileId = await storage.createFile(
+  bucketId: avatarBucketID,
+  fileId: ID.unique(),
+  file: inputFile,
+  permissions: [
+    Permission.delete(Role.user(userId)),
+    Permission.update(Role.user(userId)),
+  ],
+);
+```
+
+This architecture provides a robust, scalable foundation for the Thinkly application with proper separation of concerns, error handling, and real-time capabilities.
+description:
+globs:
+alwaysApply: false
+---

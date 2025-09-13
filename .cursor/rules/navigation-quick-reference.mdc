@@ -1,0 +1,85 @@
+# Navigation Quick Reference
+
+Quick reference for the GoRouter-based navigation system in Thinkly. Always refer to the detailed navigation rules for comprehensive guidelines.
+
+## 🚫 **NEVER USE**
+```dart
+// ❌ NEVER do this - breaks routing system
+Navigator.push(context, MaterialPageRoute(...));
+Navigator.pushReplacement(context, MaterialPageRoute(...));
+Navigator.of(context).push(...);
+```
+
+## ✅ **ALWAYS USE**
+```dart
+// ✅ Correct navigation methods
+context.go(const HomeRoute().location);           // Replace current route
+context.push(const DetailsRoute().location);      // Push onto stack
+context.pop();                                    // Go back
+context.pop(result);                              // Go back with result
+```
+
+## 📱 **Common Navigation Patterns**
+
+### Main Tab Navigation (Replacement)
+```dart
+context.go(HomeRoute.path);
+context.go(DiscoverRoute.path);
+context.go(LiveRoute.path);
+```
+
+### Detail/Modal Screens (Stack)
+```dart
+context.push(FeedDetailsRoute(id: postId).location);
+context.push(const UserProfileRoute().location);
+context.push(const SubscriptionRoute().location);
+```
+
+### Navigation with Parameters
+```dart
+context.push(SpaceRoute(id: spaceId).location);
+context.push(DiscussRoute(id: discussionId).location);
+```
+
+### Premium Feature Gating
+```dart
+if (!hasActivePremium) {
+  context.push(const SubscriptionRoute().location);
+  return;
+}
+// Continue with premium feature
+```
+
+## 🔗 **Route Definition Template**
+```dart
+@TypedGoRoute<FeatureRoute>(path: FeatureRoute.path)
+class FeatureRoute extends GoRouteData with _$FeatureRoute {
+  const FeatureRoute({this.param});
+  final String? param;
+  static const path = '/feature/:param';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      FeatureView(param: param);
+}
+```
+
+## 🎯 **Key Files**
+- **Add routes**: [lib/router/routes.dart](mdc:lib/router/routes.dart)
+- **Configure router**: [lib/router/router_provider.dart](mdc:lib/router/router_provider.dart)
+- **App startup**: [lib/router/app_startup.dart](mdc:lib/router/app_startup.dart)
+
+## 🔧 **After Adding Routes**
+```bash
+flutter packages pub run build_runner build
+```
+
+## 🛡️ **Route Protection Example**
+```dart
+// In router_provider.dart redirect function
+if (path.startsWith('/premium/') && !hasActivePremium) {
+  return const SubscriptionRoute().location;
+}
+```
+
+Remember: This navigation system ensures type safety, proper route guards, and consistent user experience across the entire application.

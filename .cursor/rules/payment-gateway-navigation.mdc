@@ -1,0 +1,199 @@
+# Payment Gateway Navigation
+
+The payment gateway feature follows the established GoRouter navigation patterns. Here's how to properly integrate navigation for subscription and payment flows.
+
+## 🚫 **NEVER Use Navigator.push for Payment Screens**
+- Payment flows must use GoRouter for proper route guards and state management
+- Use `context.push()` or `context.go()` for all payment-related navigation
+
+## 📱 **Payment Gateway Navigation Patterns**
+
+### Navigate to Subscription Screen
+```dart
+// ✅ Correct way to navigate to subscription screen
+context.push(const SubscriptionRoute().location);
+
+// ❌ NEVER do this
+Navigator.of(context).push(
+  MaterialPageRoute(builder: (context) => const SubscriptionScreen()),
+);
+```
+
+### Modal Payment Flows
+```dart
+// For modal-style payment screens (recommended)
+context.push(const SubscriptionRoute().location);
+
+// For full-screen replacement
+context.go(const SubscriptionRoute().location);
+```
+
+### Navigation After Purchase Success
+```dart
+// Go back to previous screen after successful purchase
+context.pop();
+
+// Or navigate to a specific screen
+context.go(const HomeRoute().location);
+```
+
+## 🔗 **Adding Payment Gateway Route**
+
+To properly integrate the payment gateway into the routing system, add the route definition to [routes.dart](mdc:lib/router/routes.dart):
+
+```dart
+@TypedGoRoute<SubscriptionRoute>(path: SubscriptionRoute.path)
+class SubscriptionRoute extends GoRouteData with _$SubscriptionRoute {
+  const SubscriptionRoute();
+  static const path = '/subscription';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const SubscriptionScreen();
+}
+```
+
+## 🎯 **Integration Examples**
+
+### From Settings/Profile
+```dart
+// In user profile or settings
+ElevatedButton(
+  onPressed: () => context.push(const SubscriptionRoute().location),
+  child: const Text('Upgrade to Premium'),
+)
+```
+
+### Premium Feature Gate
+```dart
+// When user tries to access premium feature
+if (!hasActivePremium) {
+  context.push(const SubscriptionRoute().location);
+  return;
+}
+// Continue with premium feature
+```
+
+### Deep Link Handling
+```dart
+// Handle subscription deep links in routes.dart
+@TypedGoRoute<SubscriptionOfferRoute>(path: SubscriptionOfferRoute.path)
+class SubscriptionOfferRoute extends GoRouteData with _$SubscriptionOfferRoute {
+  const SubscriptionOfferRoute({this.offerId});
+  final String? offerId;
+  static const path = '/subscription/offer/:offerId';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      SubscriptionScreen(preselectedOffer: offerId);
+}
+```
+
+## 🛡️ **Route Guards for Premium Features**
+
+Use the router's redirect functionality to protect premium content:
+
+```dart
+// In router_provider.dart redirect function
+redirect: (context, state) async {
+  // ... existing auth checks ...
+  
+  // Check for premium-only routes
+  if (state.uri.path.startsWith('/premium/')) {
+    final hasActivePremium = ref.read(hasActivePremiumProvider).value;
+    if (hasActivePremium != true) {
+      return const SubscriptionRoute().location;
+    }
+  }
+  
+  return null;
+},
+```
+
+## 🔄 **State Management Integration**
+
+Navigation should work seamlessly with Riverpod providers:
+
+```dart
+class SomeWidget extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hasActivePremium = ref.watch(hasActivePremiumProvider);
+    
+    return hasActivePremium.when(
+      data: (hasPremium) {
+        if (hasPremium) {
+          return const PremiumContent();
+        }
+        return ElevatedButton(
+          onPressed: () => context.push(const SubscriptionRoute().location),
+          child: const Text('Upgrade to Premium'),
+        );
+      },
+      loading: () => const CircularProgressIndicator(),
+      error: (error, stack) => const ErrorWidget(),
+    );
+  }
+}
+```
+
+## 📲 **Platform Considerations**
+
+### Web Deep Links
+```dart
+// URL: https://yourapp.com/subscription?plan=annual
+@TypedGoRoute<SubscriptionRoute>(path: SubscriptionRoute.path)
+class SubscriptionRoute extends GoRouteData with _$SubscriptionRoute {
+  const SubscriptionRoute({this.plan});
+  final String? plan;
+  static const path = '/subscription';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    final selectedPlan = plan ?? state.uri.queryParameters['plan'];
+    return SubscriptionScreen(preselectedPlan: selectedPlan);
+  }
+}
+```
+
+### Mobile App Links
+Handle app links for subscription promotions:
+```dart
+// Handle links like: thinkly://subscription/offer/summer2024
+```
+
+## 🎨 **UI/UX Navigation Patterns**
+
+### Bottom Sheet Style
+```dart
+// For modal-style presentation
+showModalBottomSheet(
+  context: context,
+  isScrollControlled: true,
+  builder: (context) => const SubscriptionScreen(),
+);
+```
+
+### Fullscreen Modal
+```dart
+// Use GoRouter for better state management
+context.push(const SubscriptionRoute().location);
+```
+
+## ✅ **Best Practices**
+
+1. **Always use GoRouter**: Never bypass the router for payment flows
+2. **Handle state changes**: Listen to payment providers and update UI accordingly
+3. **Proper error handling**: Use router redirects for error states
+4. **Deep link support**: Make subscription flows accessible via URLs
+5. **Platform consistency**: Use same navigation patterns across platforms
+
+## 🚨 **Common Mistakes to Avoid**
+
+❌ **Using Navigator.push for payment screens**
+❌ **Hardcoding subscription screen navigation**
+❌ **Not handling payment success/failure navigation**
+❌ **Ignoring deep link requirements**
+❌ **Bypassing route guards for premium features**
+
+Following these patterns ensures consistent, maintainable, and user-friendly payment flows throughout the application.

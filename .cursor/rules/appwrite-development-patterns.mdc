@@ -1,0 +1,530 @@
+# Appwrite Development Patterns & Troubleshooting
+
+This document covers development patterns, common issues, and troubleshooting for Appwrite integration in the Thinkly project.
+
+## 🔧 **Development Patterns**
+
+### 1. Provider Dependency Injection
+```dart
+// ✅ CORRECT: Inject dependencies through constructor
+class AuthService {
+  final Account account;
+  final Databases databases;
+  final Storage storage;
+  
+  AuthService(this.account, this.databases, this.storage);
+}
+
+// Usage in provider
+@riverpod
+class Auth extends _$Auth {
+  @override
+  Future<ThinklyUser?> build() async {
+    _authService = AuthService(
+      ref.read(appwriteAccountProvider),
+      ref.read(appwriteDatabaseProvider),
+      ref.read(appwriteStorageProvider),
+    );
+    // ... rest of implementation
+  }
+}
+```
+
+### 2. Error Handling Patterns
+```dart
+// ✅ CORRECT: Handle AppwriteException specifically
+Future<Profile?> getProfile() async {
+  try {
+    final user = await account.get();
+    final docs = await databases.listDocuments(
+      databaseId: database,
+      collectionId: profileCOL,
+      queries: [Query.equal('user_id', user.$id)],
+    );
+    if (docs.total != 1) return null;
+    return Profile.fromJson(docs.documents.first.data);
+  } on AppwriteException catch (e) {
+    Utils.debLog(e.message);
+    Utils.toast(e.message ?? "");
+    return null;
+  } catch (e) {
+    // Handle other errors
+    Utils.debLog("Unexpected error: $e");
+    return null;
+  }
+}
+```
+
+### 3. Real-time Subscription Management
+```dart
+// ✅ CORRECT: Always dispose subscriptions
+void liveUsercheck() {
+  final realtime = ref.read(appwriteRealtimeProvider);
+  final accSub = realtime.subscribe(['account']);
+  
+  accSub.stream.listen((response) async {
+    if (response.events.contains('users.*.delete')) {
+      await logout();
+      ref.invalidate(appStartupProvider);
+    }
+  });
+
+  // CRITICAL: Dispose subscription
+  ref.onDispose(() async {
+    await accSub.close();
+  });
+}
+```
+
+## 🚨 **Common Issues & Solutions**
+
+### 1. Authentication Errors
+
+#### Issue: "Invalid credentials" error
+```dart
+// ❌ PROBLEM: Not checking user existence before login
+Future<ThinklyUser?> login(String email, String password) async {
+  await account.createEmailPasswordSession(
+    password: password,
+    email: email,
+  );
+  return getUser(); // This might fail if user doesn't exist
+}
+
+// ✅ SOLUTION: Add proper error handling
+Future<ThinklyUser?> login(String email, String password) async {
+  try {
+    await account.createEmailPasswordSession(
+      password: password,
+      email: email,
+    );
+    return getUser();
+  } on AppwriteException catch (e) {
+    if (e.code == 401) {
+      Utils.toast("Invalid email or password");
+    } else if (e.code == 409) {
+      Utils.toast("Account already exists");
+    } else {
+      Utils.toast(e.message ?? "Login failed");
+    }
+    return null;
+  }
+}
+```
+
+#### Issue: Session expiration
+```dart
+// ✅ SOLUTION: Handle session expiration gracefully
+Future<ThinklyUser?> getUser() async {
+  try {
+    final user = await account.get();
+    // ... rest of implementation
+  } on AppwriteException catch (e) {
+    if (e.code == 401) {
+      // Session expired, redirect to login
+      await logout();
+      ref.invalidate(authProvider);
+      return null;
+    }
+    rethrow;
+  }
+}
+```
+
+### 2. Database Query Issues
+
+#### Issue: Slow queries without indexes
+```dart
+// ❌ PROBLEM: Querying without proper indexes
+final docs = await databases.listDocuments(
+  databaseId: database,
+  collectionId: subscriptionCOL,
+  queries: [
+    Query.equal('user_id', userId),
+    Query.equal('space_id', spaceId),
+    Query.orderDesc('subscription_date'),
+  ],
+);
+
+// ✅ SOLUTION: Ensure indexes exist in Appwrite console
+// Create composite index on: user_id, space_id, subscription_date
+```
+
+#### Issue: Pagination with large datasets
+```dart
+// ❌ PROBLEM: Loading all data at once
+final docs = await databases.listDocuments(
+  databaseId: database,
+  collectionId: postCOL,
+  queries: [Query.limit(1000)], // This can be slow
+);
+
+// ✅ SOLUTION: Implement proper pagination
+Future<List<Post>> getPostsPaginated([String? cursor]) async {
+  final docs = await databases.listDocuments(
+    databaseId: database,
+    collectionId: postCOL,
+    queries: [
+      Query.limit(25), // Reasonable page size
+      Query.orderDesc('created_date'),
+      if (cursor != null) Query.cursorAfter(cursor),
+    ],
+  );
+  
+  return docs.documents.map((e) => Post.fromJson(e.data)).toList();
+}
+```
+
+### 3. File Storage Issues
+
+#### Issue: File permissions not set correctly
+```dart
+// ❌ PROBLEM: No permissions set
+await storage.createFile(
+  bucketId: avatarBucketID,
+  fileId: ID.unique(),
+  file: inputFile,
+);
+
+// ✅ SOLUTION: Set appropriate permissions
+await storage.createFile(
+  bucketId: avatarBucketID,
+  fileId: ID.unique(),
+  file: inputFile,
+  permissions: [
+    Permission.read(Role.any()), // Public read
+    Permission.delete(Role.user(userId)), // Owner can delete
+    Permission.update(Role.user(userId)), // Owner can update
+  ],
+);
+```
+
+#### Issue: File deletion errors
+```dart
+// ❌ PROBLEM: Not handling deletion errors
+await storage.deleteFile(bucketId: avatarBucketID, fileId: oldFileId);
+
+// ✅ SOLUTION: Handle deletion gracefully
+try {
+  await storage.deleteFile(bucketId: avatarBucketID, fileId: oldFileId);
+} catch (e) {
+  // File might not exist, log but don't fail
+  Utils.debLog('Failed to delete file: $e');
+}
+```
+
+### 4. Real-time Subscription Issues
+
+#### Issue: Memory leaks from undisposed subscriptions
+```dart
+// ❌ PROBLEM: Subscription not disposed
+void subscribeToUpdates() {
+  final subscription = realtime.subscribe(['databases.$database.collections.$postCOL.documents']);
+  subscription.stream.listen((event) {
+    // Handle event
+  });
+  // Missing: ref.onDispose(() => subscription.close());
+}
+
+// ✅ SOLUTION: Always dispose subscriptions
+void subscribeToUpdates() {
+  final subscription = realtime.subscribe(['databases.$database.collections.$postCOL.documents']);
+  
+  subscription.stream.listen((event) {
+    // Handle event
+  });
+
+  ref.onDispose(() async {
+    await subscription.close();
+  });
+}
+```
+
+#### Issue: Connection drops not handled
+```dart
+// ✅ SOLUTION: Handle connection issues
+void subscribeToUpdates() {
+  final subscription = realtime.subscribe(['databases.$database.collections.$postCOL.documents']);
+  
+  subscription.stream.listen(
+    (event) {
+      // Handle event
+    },
+    onError: (error) {
+      Utils.debLog("Real-time connection error: $error");
+      // Implement reconnection logic
+      _reconnectAfterDelay();
+    },
+  );
+
+  ref.onDispose(() async {
+    await subscription.close();
+  });
+}
+
+void _reconnectAfterDelay() async {
+  await Future.delayed(Duration(seconds: 5));
+  // Re-subscribe or notify user
+}
+```
+
+## 🧪 **Testing Patterns**
+
+### 1. Mock Appwrite Services
+```dart
+// Create mock services for testing
+class MockAuthService implements AuthService {
+  @override
+  Future<ThinklyUser?> login(String email, String password) async {
+    // Return mock user for testing
+    return ThinklyUser(
+      id: 'test-user-id',
+      email: email,
+      // ... other fields
+    );
+  }
+}
+
+// Use in tests
+void main() {
+  test('login should return user on success', () async {
+    final authService = MockAuthService();
+    final user = await authService.login('test@example.com', 'password');
+    
+    expect(user, isNotNull);
+    expect(user!.email, equals('test@example.com'));
+  });
+}
+```
+
+### 2. Test Real-time Subscriptions
+```dart
+// Test subscription behavior
+test('should handle real-time updates', () async {
+  final mockRealtime = MockRealtime();
+  final mockSubscription = MockRealtimeSubscription();
+  
+  when(mockRealtime.subscribe(any)).thenReturn(mockSubscription);
+  when(mockSubscription.stream).thenReturn(Stream.value(mockEvent));
+  
+  // Test subscription logic
+  // Verify event handling
+});
+```
+
+## 🔍 **Debugging Techniques**
+
+### 1. Enable Appwrite Debug Logging
+```dart
+// Enable debug logging in development
+if (kDebugMode) {
+  final client = Client(endPoint: endPoint, selfSigned: false)
+    ..setProject(projectId)
+    ..setSelfSigned(true); // For local development
+}
+```
+
+### 2. Log All Appwrite Operations
+```dart
+// Add comprehensive logging
+Future<Profile?> getProfile() async {
+  try {
+    Utils.debLog("Fetching profile for user...");
+    final user = await account.get();
+    Utils.debLog("User ID: ${user.$id}");
+    
+    final docs = await databases.listDocuments(
+      databaseId: database,
+      collectionId: profileCOL,
+      queries: [Query.equal('user_id', user.$id)],
+    );
+    Utils.debLog("Found ${docs.total} profile documents");
+    
+    if (docs.total != 1) return null;
+    return Profile.fromJson(docs.documents.first.data);
+  } on AppwriteException catch (e) {
+    Utils.debLog("Appwrite error: ${e.code} - ${e.message}");
+    return null;
+  } catch (e) {
+    Utils.debLog("Unexpected error: $e");
+    return null;
+  }
+}
+```
+
+### 3. Monitor Real-time Events
+```dart
+// Add event monitoring
+void subscribeToUpdates() {
+  final subscription = realtime.subscribe(['databases.$database.collections.$postCOL.documents']);
+  
+  subscription.stream.listen(
+    (event) {
+      Utils.debLog("Real-time event: ${event.events}");
+      Utils.debLog("Event payload: ${event.payload}");
+      // Handle event
+    },
+    onError: (error) {
+      Utils.debLog("Real-time error: $error");
+    },
+  );
+}
+```
+
+## 📱 **Platform-Specific Considerations**
+
+### 1. Web Platform
+```dart
+// Handle web-specific authentication
+if (kIsWeb) {
+  // Use web-specific auth flow
+  await account.createOAuth2Session(
+    provider: OAuthProvider.google,
+    success: oAuthRedirect,
+    failure: oAuthErrRedirect,
+  );
+} else {
+  // Use mobile auth flow
+  await account.createEmailPasswordSession(
+    email: email,
+    password: password,
+  );
+}
+```
+
+### 2. Mobile Platform
+```dart
+// Handle mobile-specific features
+if (!kIsWeb) {
+  // Set up push notifications
+  final deviceToken = await Utils.getDeviceToken();
+  if (deviceToken != null) {
+    await account.createPushTarget(
+      targetId: ID.unique(),
+      identifier: deviceToken,
+    );
+  }
+}
+```
+
+## 🚀 **Performance Optimization**
+
+### 1. Batch Operations
+```dart
+// ✅ OPTIMIZED: Batch multiple operations
+Future<void> batchUpdateProfiles(List<Profile> profiles) async {
+  final futures = profiles.map((profile) => 
+    databases.updateDocument(
+      databaseId: database,
+      collectionId: profileCOL,
+      documentId: profile.id!,
+      data: profile.toJson(),
+    )
+  );
+  
+  await Future.wait(futures);
+}
+```
+
+### 2. Efficient Queries
+```dart
+// ✅ OPTIMIZED: Use specific queries
+final docs = await databases.listDocuments(
+  databaseId: database,
+  collectionId: postCOL,
+  queries: [
+    Query.equal('space_id', spaceId),
+    Query.equal('is_active', true),
+    Query.limit(25),
+    Query.orderDesc('created_date'),
+  ],
+);
+```
+
+### 3. Cache Management
+```dart
+// Implement caching for frequently accessed data
+class CachedProfileService {
+  final Map<String, Profile> _cache = {};
+  
+  Future<Profile?> getProfile(String userId) async {
+    if (_cache.containsKey(userId)) {
+      return _cache[userId];
+    }
+    
+    final profile = await _fetchProfile(userId);
+    if (profile != null) {
+      _cache[userId] = profile;
+    }
+    return profile;
+  }
+  
+  void invalidateCache(String userId) {
+    _cache.remove(userId);
+  }
+}
+```
+
+## 🔒 **Security Best Practices**
+
+### 1. Permission Validation
+```dart
+// Always validate permissions on the server side
+Future<bool> canEditPost(String postId, String userId) async {
+  try {
+    final post = await databases.getDocument(
+      databaseId: database,
+      collectionId: postCOL,
+      documentId: postId,
+    );
+    
+    return post.data['author_id'] == userId;
+  } catch (e) {
+    return false;
+  }
+}
+```
+
+### 2. Input Validation
+```dart
+// Validate all inputs before sending to Appwrite
+Future<bool> createPost(Post post) async {
+  // Validate required fields
+  if (post.title?.isEmpty ?? true) {
+    throw ArgumentError('Post title is required');
+  }
+  
+  if (post.spaceId.isEmpty) {
+    throw ArgumentError('Space ID is required');
+  }
+  
+  // Sanitize content
+  final sanitizedTitle = post.title!.trim();
+  final sanitizedDescription = post.description?.trim();
+  
+  final sanitizedPost = post.copyWith(
+    title: sanitizedTitle,
+    description: sanitizedDescription,
+  );
+  
+  await databases.createDocument(
+    databaseId: database,
+    collectionId: postCOL,
+    documentId: ID.unique(),
+    data: sanitizedPost.toJson(),
+    permissions: [
+      Permission.read(Role.any()),
+      Permission.update(Role.user(post.authorId!)),
+      Permission.delete(Role.user(post.authorId!)),
+    ],
+  );
+  
+  return true;
+}
+```
+
+This guide covers the most common development patterns and issues you'll encounter when working with Appwrite in the Thinkly project. Always refer to the [Appwrite documentation](https://appwrite.io/docs) for the latest best practices and API changes.
+description:
+globs:
+alwaysApply: false
+---

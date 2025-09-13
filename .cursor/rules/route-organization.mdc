@@ -1,0 +1,262 @@
+# Route Organization & Maintenance
+
+This rule covers how to properly organize, maintain, and extend the GoRouter-based navigation system in the Thinkly project.
+
+## 📁 **File Structure & Responsibilities**
+
+### Core Router Files
+- **[routes.dart](mdc:lib/router/routes.dart)** - All route definitions with TypedGoRoute annotations
+- **[router_provider.dart](mdc:lib/router/router_provider.dart)** - GoRouter configuration and redirect logic
+- **[app_startup.dart](mdc:lib/router/app_startup.dart)** - App initialization sequence before routing
+
+### Generated Files (Do NOT Edit)
+- `routes.g.dart` - Generated route implementations
+- `router_provider.g.dart` - Generated provider code
+- `app_startup.g.dart` - Generated startup provider
+
+## 🏗️ **Route Organization Patterns**
+
+### Route Groups in routes.dart
+```dart
+/////////////////////////////////// DEFAULT ///////////////////////////////////
+@TypedGoRoute<InitRoute>(path: InitRoute.path)
+class InitRoute extends GoRouteData { /* ... */ }
+
+/////////////////// AUTHENTICATION ROUTES ////////////////////
+@TypedShellRoute<AuthShellRoute>(routes: [
+  TypedGoRoute<LoginRoute>(path: LoginRoute.path),
+  TypedGoRoute<RegistrationRoute>(path: RegistrationRoute.path),
+])
+class AuthShellRoute extends ShellRouteData { /* ... */ }
+
+/////////////////////// MAIN APP ROUTES ///////////////////////
+@TypedShellRoute<HomeShellRoute>(routes: [
+  TypedGoRoute<HomeRoute>(path: HomeRoute.path),
+  TypedGoRoute<DiscoverRoute>(path: DiscoverRoute.path),
+])
+class HomeShellRoute extends ShellRouteData { /* ... */ }
+```
+
+### Naming Conventions
+- **Route Classes**: `FeatureNameRoute` (e.g., `HomeRoute`, `SpaceRoute`)
+- **Shell Routes**: `FeatureShellRoute` (e.g., `HomeShellRoute`, `AuthShellRoute`)
+- **Route Paths**: Use kebab-case (e.g., `/forgot-password`, `/user-profile`)
+- **Parameters**: Use camelCase in URLs (e.g., `/space/:spaceId`)
+
+## 🔄 **Adding New Routes - Step by Step**
+
+### 1. Define the Route Class
+```dart
+@TypedGoRoute<NewFeatureRoute>(path: NewFeatureRoute.path)
+class NewFeatureRoute extends GoRouteData with _$NewFeatureRoute {
+  const NewFeatureRoute({this.param});
+  final String? param;
+  static const path = '/new-feature/:param';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return NewFeatureView(param: param);
+  }
+}
+```
+
+### 2. Add to Appropriate Shell (if needed)
+```dart
+@TypedShellRoute<ExistingShellRoute>(routes: [
+  // ... existing routes
+  TypedGoRoute<NewFeatureRoute>(path: NewFeatureRoute.path),
+])
+```
+
+### 3. Run Code Generation
+```bash
+flutter packages pub run build_runner build
+```
+
+### 4. Update Navigation
+```dart
+// Navigate to the new route
+context.push(NewFeatureRoute(param: 'value').location);
+```
+
+## 🛡️ **Route Protection & Guards**
+
+### Redirect Logic Organization
+Keep redirect logic in [router_provider.dart](mdc:lib/router/router_provider.dart) organized by priority:
+
+```dart
+redirect: (context, state) async {
+  final path = state.uri.path;
+  
+  // 1. Handle special deep links first
+  if (path == const ForgotPasswordRoute().location) return null;
+  if (path == const GuestJoinRoute().location) return null;
+  
+  // 2. Check onboarding completion
+  if (!didCompleteOnboarding && path != OnboardingRoute.path) {
+    return OnboardingRoute.path;
+  }
+  
+  // 3. Check authentication
+  final isLoggingIn = path == const LoginRoute().location;
+  if (!isLoggedIn && !isLoggingIn) {
+    return const LoginRoute().location;
+  }
+  
+  // 4. Check user setup completion
+  if (isLoggedIn && needsProfileSetup) {
+    return const InterestRegistrationRoute().location;
+  }
+  
+  // 5. Premium content protection
+  if (path.startsWith('/premium/') && !hasActivePremium) {
+    return const SubscriptionRoute().location;
+  }
+  
+  return null; // Allow navigation
+},
+```
+
+## 📊 **Shell Route Hierarchies**
+
+### Current Shell Structure
+```
+App Root
+├── InitRoute (/)
+├── OnboardingRoute (/onboarding)
+├── ForgotPasswordRoute (/forgot-password)
+├── GuestJoinRoute (/guest-join)
+├── AuthShellRoute
+│   ├── LoginRoute (/login)
+│   ├── RegistrationRoute (/registration)
+│   └── ResetPasswordRoute (/reset-password)
+├── HomeShellRoute (Main App)
+│   ├── HomeRoute (/home)
+│   ├── DiscoverRoute (/discover)
+│   ├── LiveRoute (/live)
+│   └── GoldRoute (/gold)
+└── SpaceShellRoute
+    ├── SpaceRoute (/space/:id)
+    ├── ChatRoute (/space/:id/chat)
+    └── LiveIdRoute (/space/:id/live)
+```
+
+## 🔗 **Route Parameter Patterns**
+
+### Simple Parameters
+```dart
+// URL: /space/123
+class SpaceRoute extends GoRouteData {
+  const SpaceRoute({required this.id});
+  final String id;
+  static const path = '/space/:id';
+}
+```
+
+### Optional Parameters
+```dart
+// URL: /subscription?plan=annual
+class SubscriptionRoute extends GoRouteData {
+  const SubscriptionRoute({this.plan});
+  final String? plan;
+  static const path = '/subscription';
+  
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    final selectedPlan = plan ?? state.uri.queryParameters['plan'];
+    return SubscriptionScreen(preselectedPlan: selectedPlan);
+  }
+}
+```
+
+### Complex Parameters
+```dart
+// URL: /feed/123/discuss/456
+class DiscussRoute extends GoRouteData {
+  const DiscussRoute({required this.feedId, required this.discussId});
+  final String feedId;
+  final String discussId;
+  static const path = '/feed/:feedId/discuss/:discussId';
+}
+```
+
+## 🎯 **Navigation Key Management**
+
+### Global Navigation Keys
+```dart
+// Defined in routes.dart
+final GlobalKey<NavigatorState> shellNavKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> spaceShellNavKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> authShellNavKey = GlobalKey<NavigatorState>();
+```
+
+### Usage in Shell Routes
+```dart
+class HomeShellRoute extends ShellRouteData {
+  @override
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
+    return ScaffoldWithNavigator(
+      navigatorKey: shellNavKey,
+      child: navigator,
+    );
+  }
+}
+```
+
+## 🔧 **Maintenance Tasks**
+
+### Regular Code Generation
+Run after any route changes:
+```bash
+flutter packages pub run build_runner build --delete-conflicting-outputs
+```
+
+### Route Cleanup Checklist
+- [ ] Remove unused route classes
+- [ ] Update route paths to follow naming conventions
+- [ ] Ensure all routes have proper type safety
+- [ ] Check redirect logic for new routes
+- [ ] Verify deep link handling
+- [ ] Update navigation keys if needed
+
+### Performance Considerations
+- Use `keepAlive: true` for providers that should persist across routes
+- Implement proper disposal in `ref.onDispose()`
+- Cache frequently accessed route data
+- Lazy load route widgets when possible
+
+## 🐛 **Common Issues & Solutions**
+
+### Code Generation Failures
+```bash
+# Clean generated files
+flutter packages pub run build_runner clean
+
+# Rebuild everything
+flutter packages pub run build_runner build --delete-conflicting-outputs
+```
+
+### Route Not Found Errors
+1. Check route path spelling
+2. Verify route is properly registered
+3. Ensure code generation ran successfully
+4. Check import statements
+
+### Navigation State Issues
+1. Verify correct navigator key usage
+2. Check shell route hierarchy
+3. Ensure proper context usage
+4. Validate route parameter types
+
+## ✅ **Best Practices Summary**
+
+1. **Keep routes organized** by feature groups with clear comments
+2. **Use consistent naming** for routes and parameters
+3. **Run code generation** after every route change
+4. **Test deep links** for all new routes
+5. **Document route hierarchies** when adding shell routes
+6. **Handle edge cases** in redirect logic
+7. **Use type safety** for all route parameters
+8. **Maintain navigation keys** properly
+
+Following these patterns ensures a scalable, maintainable, and robust navigation system that can grow with the application's needs.

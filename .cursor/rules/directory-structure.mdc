@@ -1,0 +1,153 @@
+---
+description: Complete directory structure and important files guide for the Thinkly Flutter project
+globs: **/*
+alwaysApply: true
+---
+
+# Thinkly Project Directory Structure
+
+This document outlines the directory structure and important files in the Thinkly Flutter project, which follows a feature-based architecture with multi-platform support.
+
+## Main Application Structure
+
+### `/lib/` - Core Application Code
+The main Dart application code organized by features and functionality:
+
+```
+lib/
+├── app.dart                    # Main app configuration
+├── main.dart                   # Application entry point
+├── firebase_options.dart       # Firebase configuration
+├── config/                     # App-wide configuration
+│   ├── configs.dart           # Environment configs
+│   ├── constants.dart         # App constants
+│   ├── logger.dart            # Logging configuration
+│   ├── routes.dart            # Route definitions
+│   └── theme.dart             # App theming
+├── features/                   # Feature modules (see below)
+├── models/                     # Shared data models
+├── providers/                  # Global state providers
+├── router/                     # App routing logic
+├── services/                   # Global services
+└── widgets/                    # Reusable UI components
+```
+
+### Feature-Based Architecture (`/lib/features/`)
+Each feature follows the same structure pattern:
+
+```
+features/
+├── auth/                      # Authentication & user management
+├── discover/                  # Content discovery
+├── home/                      # Home screen functionality
+├── library/                   # User's saved content
+├── live/                      # Live streaming features
+├── notification/              # Push notifications
+├── onboarding/               # User onboarding flow
+├── posts/                    # Post creation & management
+├── space/                    # Community spaces
+└── subscription/             # Subscription management
+```
+
+**Standard Feature Structure:**
+```
+feature_name/
+├── feature_name.dart         # Feature barrel export
+├── models/                   # Feature-specific models
+├── providers/                # State management (Riverpod)
+├── services/                 # Business logic & API calls
+├── views/                    # UI screens
+└── widgets/                  # Feature-specific components
+```
+
+## Platform-Specific Code
+
+### `/android/` - Android Platform
+- `app/build.gradle.kts` - Android build configuration
+- `app/google-services.json` - Firebase Android config
+- `app/src/main/AndroidManifest.xml` - Android manifest
+
+### `/ios/` - iOS Platform
+- `Runner/Info.plist` - iOS app configuration
+- `Runner/GoogleService-Info.plist` - Firebase iOS config
+- `AuthKey_D48RFR87NC_appwriteOauth.p8` - OAuth authentication key
+
+### `/macos/` - macOS Platform
+- Similar structure to iOS for macOS desktop app
+
+### `/web/` - Web Platform
+- `index.html` - Web app entry point
+- `auth.html` - Authentication handling
+- `firebase-messaging-sw.js` - Service worker for push notifications
+
+## Server & Backend
+
+### `/server/` - Backend Services
+```
+server/
+├── admin/                    # Admin tools & scripts
+├── appwrite/                 # Appwrite backend functions
+│   ├── appwrite.json        # Appwrite configuration
+│   ├── docker-compose.yml   # Local development setup
+│   └── functions/           # Cloud functions
+├── database.drawio          # Database schema diagram
+└── youtube_stream/          # YouTube streaming integration
+```
+
+**Important Appwrite Functions:**
+- Authentication handlers (`on_user_create_session/`, `on_user_delete/`)
+- Post management (`on_post_create/`, `on_post_delete/`)
+- Live streaming (`live_kit_token_gen/`, `start_stop_recording_azure/`)
+- Notifications (`on_notification/`)
+- Reactions & engagement (`on_like/`, `on_discussion_reaction/`)
+
+## Assets & Resources
+
+### `/assets/` - Static Assets
+```
+assets/
+├── *.png                    # App icons & images
+├── fonts/                   # Custom fonts
+├── home_nav_assets/         # Navigation icons
+└── space_assets/            # Space-related images
+```
+
+### `/fonts/` - Additional Fonts
+- Custom font files for typography
+
+## Configuration Files
+
+### Root Level Configuration
+- `pubspec.yaml` - Flutter dependencies & app metadata
+- `analysis_options.yaml` - Dart linting rules
+- `firebase.json` - Firebase project configuration
+- `build.yaml` - Build configuration
+- `devtools_options.yaml` - Development tools settings
+
+## Development Guidelines
+
+### File Organization Rules
+1. **Feature Independence**: Each feature should be self-contained
+2. **Barrel Exports**: Use `feature_name.dart` files to export all public APIs
+3. **Model Placement**: Shared models go in `/lib/models/`, feature-specific in feature folder
+4. **Provider Naming**: Use descriptive names ending with `Provider`
+5. **Service Layer**: Business logic goes in services, not in widgets/views
+
+### Important Patterns
+- **Riverpod** for state management
+- **GoRouter** for navigation
+- **Appwrite** for backend services
+- **Firebase** for push notifications
+- **Feature-first** architecture
+
+### Key Entry Points
+- `lib/main.dart` - App initialization
+- `lib/app.dart` - App configuration & routing
+- `lib/router/routes.dart` - Route definitions
+- `server/appwrite/appwrite.json` - Backend configuration
+
+## Testing
+- `/test/` - Widget and unit tests
+- `test/widget_test.dart` - Main widget test file
+
+This structure promotes maintainability, scalability, and clear separation of concerns across the entire application stack.

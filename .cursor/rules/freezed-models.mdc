@@ -1,0 +1,422 @@
+# Freezed Models - Best Practices & Patterns
+
+## 📋 Table of Contents
+1. [Basic Model Structure](#basic-model-structure)
+2. [JSON Serialization](#json-serialization)
+3. [Hive Integration](#hive-integration)
+4. [Union Types (Sealed Classes)](#union-types-sealed-classes)
+5. [Enums](#enums)
+6. [Custom Methods](#custom-methods)
+7. [File Organization](#file-organization)
+8. [Naming Conventions](#naming-conventions)
+9. [Code Generation](#code-generation)
+
+## 🏗️ Basic Model Structure
+
+### Standard Model Template
+```dart
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'model_name.freezed.dart';
+part 'model_name.g.dart';
+
+@freezed
+abstract class ModelName with _$ModelName {
+  const factory ModelName({
+    @JsonKey(name: '\$id') String? id,
+    @JsonKey(name: '\$createdAt') String? createdAt,
+    @JsonKey(name: '\$updatedAt') String? updatedAt,
+    required String name,
+    String? description,
+    @Default([]) List<String> tags,
+    @Default(false) bool isActive,
+  }) = _ModelName;
+
+  factory ModelName.fromJson(Map<String, dynamic> json) =>
+      _$ModelNameFromJson(json);
+}
+```
+
+### Key Points:
+- ✅ Always use `abstract class` with `@freezed` annotation
+- ✅ Include `part` statements for generated files
+- ✅ Use `const factory` constructor
+- ✅ Always provide `fromJson` factory method
+- ✅ Use `@JsonKey` for API field mapping
+- ✅ Use `@Default()` for optional fields with default values
+
+## 🔄 JSON Serialization
+
+### Field Mapping Patterns
+```dart
+@freezed
+abstract class User with _$User {
+  const factory User({
+    // Appwrite system fields
+    @JsonKey(name: '\$id') String? id,
+    @JsonKey(name: '\$createdAt') String? createdAt,
+    @JsonKey(name: '\$updatedAt') String? updatedAt,
+    
+    // Snake case to camel case mapping
+    @JsonKey(name: 'user_id') required String userID,
+    @JsonKey(name: 'created_date') DateTime? createdDate,
+    @JsonKey(name: 'is_active') @Default(false) bool isActive,
+    
+    // Nested object mapping
+    Profile? profile,
+    @JsonKey(name: 'space_id') String? spaceId,
+    Space? space,
+  }) = _User;
+
+  factory User.fromJson(Map<String, dynamic> json) =>
+      _$UserFromJson(json);
+}
+```
+
+### Best Practices:
+- ✅ Map Appwrite system fields consistently (`\$id`, `\$createdAt`, `\$updatedAt`)
+- ✅ Use `@JsonKey` for snake_case to camelCase conversion
+- ✅ Handle nested objects without explicit mapping when possible
+- ✅ Use `required` for mandatory fields
+- ✅ Use nullable types (`String?`) for optional fields
+
+## 🗄️ Hive Integration
+
+### Hive + Freezed Pattern
+```dart
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:hive_ce/hive.dart';
+
+part 'model.freezed.dart';
+part 'model.g.dart';
+
+@freezed
+abstract class Model with _$Model {
+  @HiveType(typeId: 0, adapterName: 'ModelAdapter')
+  const factory Model({
+    @HiveField(0) @JsonKey(name: '\$id') String? id,
+    @HiveField(1) @JsonKey(name: '\$createdAt') String? createdAt,
+    @HiveField(2) @JsonKey(name: '\$updatedAt') String? updatedAt,
+    @HiveField(3) required String name,
+    @HiveField(4) String? description,
+    @HiveField(5) @Default([]) List<String> tags,
+    @HiveField(6) @Default(false) bool isActive,
+  }) = _Model;
+
+  factory Model.fromJson(Map<String, dynamic> json) =>
+      _$ModelFromJson(json);
+}
+```
+
+### Hive Guidelines:
+- ✅ Use unique `typeId` for each model (0, 1, 2, etc.)
+- ✅ Use descriptive `adapterName` (e.g., 'UserAdapter', 'PostAdapter')
+- ✅ Assign `@HiveField` indices sequentially (0, 1, 2, etc.)
+- ✅ Include Hive annotations for all fields that need persistence
+- ✅ Keep typeId registry in a central location
+
+## 🎭 Union Types (Sealed Classes)
+
+### Union Type Pattern
+```dart
+@freezed
+abstract class Result<T> with _$Result<T> {
+  const factory Result.success({
+    required T data,
+    String? message,
+  }) = Success<T>;
+
+  const factory Result.error({
+    required String message,
+    String? errorCode,
+    Map<String, dynamic>? details,
+  }) = Error<T>;
+
+  const factory Result.loading() = Loading<T>;
+
+  factory Result.fromJson(Map<String, dynamic> json) =>
+      _$ResultFromJson(json);
+}
+```
+
+### Payment Result Example (from your codebase):
+```dart
+@freezed
+abstract class PaymentResultModel with _$PaymentResultModel {
+  const factory PaymentResultModel.success({
+    required String transactionId,
+    required String productId,
+    required DateTime purchaseDate,
+    String? receiptData,
+    Map<String, dynamic>? customerInfo,
+  }) = PaymentSuccess;
+
+  const factory PaymentResultModel.error({
+    required PaymentErrorType errorType,
+    required String message,
+    String? errorCode,
+    Map<String, dynamic>? details,
+  }) = PaymentError;
+
+  const factory PaymentResultModel.cancelled() = PaymentCancelled;
+
+  const factory PaymentResultModel.pending({
+    required String productId,
+    String? message,
+  }) = PaymentPending;
+
+  factory PaymentResultModel.fromJson(Map<String, dynamic> json) =>
+      _$PaymentResultModelFromJson(json);
+}
+```
+
+### Union Type Best Practices:
+- ✅ Use descriptive names for each union case
+- ✅ Include `fromJson` factory for JSON serialization
+- ✅ Use `required` for essential fields in each case
+- ✅ Provide meaningful default cases (like `cancelled`, `loading`)
+- ✅ Use generic types when appropriate (`Result<T>`)
+
+## 📊 Enums
+
+### Enum Pattern with JSON Values
+```dart
+enum Status {
+  @JsonValue('ACTIVE')
+  active,
+  @JsonValue('INACTIVE')
+  inactive,
+  @JsonValue('PENDING')
+  pending,
+}
+
+enum ContentType {
+  @JsonValue('FREE')
+  FREE,
+  @JsonValue('PAID')
+  PAID,
+}
+```
+
+### Enum with Extensions
+```dart
+enum PaymentErrorType {
+  unknown,
+  userCancelled,
+  paymentInvalid,
+  // ... other cases
+}
+
+extension PaymentErrorTypeX on PaymentErrorType {
+  String get displayMessage {
+    switch (this) {
+      case PaymentErrorType.unknown:
+        return 'An unknown error occurred. Please try again.';
+      case PaymentErrorType.userCancelled:
+        return 'Payment was cancelled by user.';
+      // ... other cases
+    }
+  }
+}
+```
+
+### Enum Guidelines:
+- ✅ Use `@JsonValue` for API serialization
+- ✅ Use UPPER_CASE for API values, camelCase for Dart
+- ✅ Add extensions for computed properties and display methods
+- ✅ Keep enums in the same file as related models when possible
+
+## 🛠️ Custom Methods
+
+### Adding Custom Methods
+```dart
+@freezed
+abstract class Post with _$Post {
+  const Post._(); // Required for custom methods
+  
+  const factory Post({
+    @JsonKey(name: "\$id") String? id,
+    String? title,
+    String? description,
+    @Default([]) List<String> images,
+    @Default(0) int reactions,
+    @Default(0) int discussions,
+  }) = _Post;
+
+  factory Post.fromJson(Map<String, dynamic> json) => _$PostFromJson(json);
+
+  // Custom getter methods
+  PostType get type {
+    if (images.isNotEmpty) {
+      return PostType.image;
+    }
+    if (discussions > 0) {
+      return PostType.discuss;
+    }
+    return PostType.blog;
+  }
+
+  bool get hasContent => title != null || description != null;
+  
+  String get displayTitle => title ?? 'Untitled';
+}
+```
+
+### Custom Method Guidelines:
+- ✅ Add `const Post._();` for custom methods
+- ✅ Use getter methods for computed properties
+- ✅ Keep methods simple and focused
+- ✅ Use meaningful method names
+- ✅ Handle null values gracefully
+
+## 📁 File Organization
+
+### Directory Structure
+```
+lib/
+├── features/
+│   ├── auth/
+│   │   ├── models/
+│   │   │   ├── user.dart
+│   │   │   ├── profile.dart
+│   │   │   └── models.dart (barrel export)
+│   │   └── ...
+│   ├── posts/
+│   │   ├── models/
+│   │   │   ├── post.dart
+│   │   │   ├── like.dart
+│   │   │   ├── post_image.dart
+│   │   │   └── models.dart (barrel export)
+│   │   └── ...
+│   └── ...
+└── models/ (shared models)
+    ├── common.dart
+    └── models.dart (barrel export)
+```
+
+### Barrel Export Pattern
+```dart
+// lib/features/auth/models/models.dart
+export 'user.dart';
+export 'profile.dart';
+export 'thinkly_user.dart';
+```
+
+### Organization Guidelines:
+- ✅ Group related models in feature-specific directories
+- ✅ Use barrel exports (`models.dart`) for clean imports
+- ✅ Place shared models in `/lib/models/`
+- ✅ Keep model files focused and single-purpose
+- ✅ Use descriptive file names matching class names
+
+## 🏷️ Naming Conventions
+
+### Class Names
+- ✅ Use PascalCase: `User`, `PostModel`, `PaymentResult`
+- ✅ Add `Model` suffix for complex models: `SubscriptionPackageModel`
+- ✅ Use descriptive names: `ThinklyUser`, `PaymentResultModel`
+
+### Field Names
+- ✅ Use camelCase: `userName`, `createdDate`, `isActive`
+- ✅ Use boolean prefixes: `is`, `has`, `can` (e.g., `isActive`, `hasContent`)
+- ✅ Use descriptive names: `authorId` instead of `aid`
+
+### File Names
+- ✅ Use snake_case: `user.dart`, `post_model.dart`
+- ✅ Match class names: `User` class in `user.dart`
+- ✅ Use descriptive names: `payment_result_model.dart`
+
+## 🔧 Code Generation
+
+### Build Runner Commands
+```bash
+# Generate all code
+flutter packages pub run build_runner build
+
+# Watch for changes
+flutter packages pub run build_runner watch
+
+# Clean and rebuild
+flutter packages pub run build_runner build --delete-conflicting-outputs
+```
+
+### Generated Files
+- `*.freezed.dart` - Freezed implementation
+- `*.g.dart` - JSON serialization code
+- `*.hive.dart` - Hive adapters (if using Hive)
+
+### Code Generation Guidelines:
+- ✅ Run build_runner after model changes
+- ✅ Use `--delete-conflicting-outputs` when needed
+- ✅ Commit generated files to version control
+- ✅ Add generated files to `.gitignore` if not committing
+
+## 🚀 Advanced Patterns
+
+### Conditional JSON Parsing
+```dart
+factory Post.fromJson(Map<String, dynamic> json) {
+  final updatedJson = json.map((key, value) {
+    if (value is String && value.isEmpty) {
+      return MapEntry(key, null);
+    }
+    return MapEntry(key, value);
+  });
+  return _$PostFromJson(updatedJson);
+}
+```
+
+### Custom Factory Methods
+```dart
+factory CustomerInfoModel.fromRevenueCat(CustomerInfo customerInfo) {
+  return CustomerInfoModel(
+    originalAppUserId: customerInfo.originalAppUserId,
+    requestDate: DateTime.parse(customerInfo.requestDate),
+    // ... other mappings
+  );
+}
+```
+
+### Validation Methods
+```dart
+@freezed
+abstract class User with _$User {
+  const User._();
+  
+  const factory User({
+    required String email,
+    required String name,
+    int? age,
+  }) = _User;
+
+  factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
+
+  bool get isValidEmail => email.contains('@');
+  bool get isAdult => age != null && age >= 18;
+}
+```
+
+## 📝 Checklist for New Models
+
+- [ ] Import `freezed_annotation`
+- [ ] Add `part` statements for generated files
+- [ ] Use `@freezed` annotation
+- [ ] Define `abstract class` with `with _$ClassName`
+- [ ] Add `const factory` constructor
+- [ ] Include `fromJson` factory method
+- [ ] Use `@JsonKey` for field mapping
+- [ ] Add `@Default()` for optional fields
+- [ ] Include `const ClassName._();` if adding custom methods
+- [ ] Run `build_runner build`
+- [ ] Test JSON serialization/deserialization
+- [ ] Add to barrel export if needed
+
+## 🔗 Related Files
+
+- [pubspec.yaml](mdc:pubspec.yaml) - Dependencies configuration
+- [build.yaml](mdc:build.yaml) - Build configuration
+- [analysis_options.yaml](mdc:analysis_options.yaml) - Linting rules
+
+---
+
+**Remember**: Consistency is key! Follow these patterns across all your models to maintain clean, maintainable, and type-safe code.

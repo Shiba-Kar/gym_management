@@ -1,0 +1,223 @@
+# Navigation and Routing System
+
+This project uses **GoRouter** with **TypedGoRoute** for declarative, type-safe navigation. The routing architecture is centralized and handles authentication, onboarding, and deep linking automatically.
+
+## 🚫 **NEVER Use Navigator.push() or Navigator.of(context).push()**
+- This project uses declarative routing with GoRouter
+- All navigation should use `context.go()` or `context.push()` methods
+- Navigator.push breaks the declarative routing pattern and bypasses route guards
+
+## 📁 **Navigation Architecture**
+
+### Core Files
+- [routes.dart](mdc:lib/router/routes.dart) - Defines all application routes with TypedGoRoute
+- [router_provider.dart](mdc:lib/router/router_provider.dart) - Configures GoRouter with authentication and redirect logic
+- [app_startup.dart](mdc:lib/router/app_startup.dart) - Handles app initialization before routing
+
+### Navigation Keys
+```dart
+final GlobalKey<NavigatorState> shellNavKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> spaceShellNavKey = GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> authShellNavKey = GlobalKey<NavigatorState>();
+```
+
+## 🛣️ **Route Definition Patterns**
+
+### Simple Routes
+```dart
+@TypedGoRoute<RouteNameRoute>(path: RouteNameRoute.path)
+class RouteNameRoute extends GoRouteData with _$RouteNameRoute {
+  const RouteNameRoute();
+  static const path = '/route-path';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const YourView();
+}
+```
+
+### Parameterized Routes
+```dart
+@TypedGoRoute<SpaceRoute>(path: SpaceRoute.path)
+class SpaceRoute extends GoRouteData with _$SpaceRoute {
+  const SpaceRoute({required this.id});
+  final String id;
+  static const path = '/space/:id';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      SpaceView(spaceId: id);
+}
+```
+
+### Shell Routes (Nested Navigation)
+```dart
+@TypedShellRoute<HomeShellRoute>(routes: [
+  TypedGoRoute<HomeRoute>(path: HomeRoute.path),
+  TypedGoRoute<DiscoverRoute>(path: DiscoverRoute.path),
+  // ... other nested routes
+])
+class HomeShellRoute extends ShellRouteData {
+  const HomeShellRoute();
+
+  @override
+  Widget builder(BuildContext context, GoRouterState state, Widget navigator) {
+    return ScaffoldWithNavigator(child: navigator);
+  }
+}
+```
+
+## 🧭 **Navigation Methods**
+
+### ✅ **Use context.go() for replacement navigation**
+```dart
+// Replace current route (for main navigation)
+context.go(const HomeRoute().location);
+context.go(SpaceRoute(id: spaceId).location);
+```
+
+### ✅ **Use context.push() for stack navigation**
+```dart
+// Push new route onto stack (for details/modal views)
+context.push(FeedDetailsRoute(id: postId).location);
+context.push(const UserProfileEditRoute().location);
+```
+
+### ✅ **Use context.pop() to go back**
+```dart
+// Go back one route
+context.pop();
+
+// Go back with result
+context.pop(result);
+```
+
+## 🔐 **Authentication & Route Guards**
+
+The router automatically handles:
+- **Onboarding Flow**: Redirects to onboarding if not completed
+- **Authentication**: Redirects to login if not authenticated
+- **Deep Links**: Handles password reset and guest join flows
+- **User Setup**: Redirects to interest registration if profile incomplete
+
+### Redirect Logic Flow
+1. Check for special deep link paths (forgot password, guest join)
+2. Check onboarding completion → redirect to `/onboarding`
+3. Check authentication status → redirect to `/login`
+4. Check user profile completion → redirect to `/interest`
+5. Allow access to requested route
+
+## 📱 **Navigation Patterns by Feature**
+
+### Main Navigation (Shell Routes)
+```dart
+// Use go() for main tab navigation
+context.go(HomeRoute.path);
+context.go(DiscoverRoute.path);
+context.go(LiveRoute.path);
+context.go(GoldRoute.path);
+```
+
+### Detail Views
+```dart
+// Use push() for detail screens
+context.push(FeedDetailsRoute(id: postId).location);
+context.push(SpaceRoute(id: spaceId).location);
+context.push(DiscussRoute(id: discussionId).location);
+```
+
+### Profile & Settings
+```dart
+// Use push() for profile and settings screens
+context.push(const UserProfileRoute().location);
+context.push(const UserProfileEditRoute().location);
+context.push(const NotificationRoute().location);
+```
+
+## 🏗️ **Code Generation**
+
+Routes use code generation for type safety:
+- Run `flutter packages pub run build_runner build` after adding new routes
+- Generated files: `routes.g.dart`, `router_provider.g.dart`
+
+## 🎯 **Best Practices**
+
+### ✅ **DO:**
+- Use TypedGoRoute for all new routes
+- Define static `path` constants for routes
+- Use `location` property for navigation: `RouteClass().location`
+- Handle route parameters through constructor
+- Use shell routes for nested navigation structures
+- Use descriptive route class names ending in `Route`
+
+### ❌ **DON'T:**
+- Use `Navigator.push()` or `Navigator.of(context).push()`
+- Hardcode route paths as strings
+- Bypass the router for navigation
+- Create routes without type safety
+- Use `pushReplacement()` - use `go()` instead
+
+## 🔄 **Migration from Navigator.push**
+
+**❌ Old Way:**
+```dart
+Navigator.of(context).push(
+  MaterialPageRoute(builder: (context) => SomeView()),
+);
+```
+
+**✅ New Way:**
+```dart
+context.push(const SomeRoute().location);
+```
+
+## 📋 **Route Organization**
+
+Routes are organized by functionality:
+- **Auth Routes**: Login, registration, password reset
+- **Home Shell**: Main navigation tabs
+- **Space Shell**: Space-specific navigation
+- **Standalone Routes**: Onboarding, notifications, etc.
+
+## 🚀 **Adding New Routes**
+
+1. **Define the route class** in [routes.dart](mdc:lib/router/routes.dart):
+```dart
+@TypedGoRoute<NewFeatureRoute>(path: NewFeatureRoute.path)
+class NewFeatureRoute extends GoRouteData with _$NewFeatureRoute {
+  const NewFeatureRoute();
+  static const path = '/new-feature';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const NewFeatureView();
+}
+```
+
+2. **Run code generation:**
+```bash
+flutter packages pub run build_runner build
+```
+
+3. **Navigate to the route:**
+```dart
+context.push(const NewFeatureRoute().location);
+```
+
+## 🔍 **Route Location Examples**
+
+```dart
+// Simple routes
+const HomeRoute().location              // "/"
+const LoginRoute().location             // "/login"
+
+// Parameterized routes  
+SpaceRoute(id: "123").location          // "/space/123"
+FeedDetailsRoute(id: "456").location    // "/feed/456"
+
+// Query parameters
+ForgotPasswordRoute().location          // "/forgot_password"
+// (query params handled in build method via state.uri.queryParameters)
+```
+
+This navigation system ensures type safety, consistent routing patterns, and proper separation of concerns while maintaining a clean, declarative approach to navigation throughout the application.

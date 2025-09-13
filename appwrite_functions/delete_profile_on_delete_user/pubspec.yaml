@@ -1,0 +1,11 @@
+name: delete_profile_on_delete_user
+version: 1.0.0
+
+environment:
+  sdk: ^2.17.0
+
+dependencies:
+  dart_appwrite: 16.0.0
+
+dev_dependencies:
+  lints: ^2.0.0

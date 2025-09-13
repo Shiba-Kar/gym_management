@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "508567238977",
+    "project_id": "empowerfitnesss",
+    "storage_bucket": "empowerfitnesss.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:508567238977:android:6d3189386cbc525806c9c0",
+        "android_client_info": {
+          "package_name": "com.empowerfitness.emp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBxztBtwOOK_fZwY8WpmVYJIFbAW2LbP3U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

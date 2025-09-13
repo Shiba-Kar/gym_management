@@ -1,0 +1,204 @@
+---
+description: Technology stack, dependencies, and version best practices for Thinkly Flutter project
+globs: lib/**/*.dart
+alwaysApply: true
+---
+
+# Thinkly Technology Stack & Dependencies
+
+## Core Flutter Framework
+- **Flutter SDK**: `>=3.4.0 <4.0.0`
+- **App Version**: `2.0.0+5`
+
+## 🏗️ Architecture & State Management
+
+### Riverpod Ecosystem (Latest Stable)
+- `hooks_riverpod: ^2.6.1` - Hooks integration for Riverpod
+- `flutter_riverpod: ^2.6.1` - Core Riverpod for Flutter
+- `riverpod_annotation: ^2.6.1` - Code generation annotations
+- `riverpod_generator: ^2.6.5` - Code generation for providers
+- `riverpod_lint: ^2.6.5` - Linting rules for Riverpod
+
+**Best Practices:**
+- ✅ Use `@riverpod` annotations for auto-generated providers
+- ✅ Prefer `ConsumerWidget` over `StatefulWidget` when possible
+- ✅ Use `AsyncValue` for async data handling
+- ✅ Follow provider naming conventions: `userProvider`, `postsProvider`
+
+### Navigation
+- `go_router: ^15.2.4` - Declarative routing with type safety
+
+**Best Practices:**
+- ✅ Use `go_router_builder: ^3.0.0` for type-safe routes
+- ✅ Define routes in separate configuration files
+- ✅ Use nested routing for complex navigation flows
+
+## 🎨 UI/UX Framework
+
+### Styling & Theming
+- `flex_color_scheme: ^8.2.0` - Advanced Material 3 theming
+- `flutter_screenutil: ^6.0.0-alpha.1` - Screen adaptation utilities
+- `responsive_framework: ^1.5.1` - Responsive design framework
+
+**Best Practices:**
+- ✅ Use FlexColorScheme for consistent Material 3 theming
+- ✅ Initialize ScreenUtil in main.dart: `ScreenUtil.init()`
+- ⚠️ **Note**: Using alpha version of screenutil - monitor for stable release
+
+### UI Components
+- `flutter_hooks: ^0.21.2` - React-like hooks for Flutter
+- `avatar_glow: ^3.0.1` - Animated avatar effects
+- `easy_dot_indicator: ^1.1.1` - Page indicators
+- `flutter_expandable_fab: ^2.5.2` - Expandable floating action buttons
+- `carousel_slider_plus: ^7.1.0` - Enhanced carousel widget
+- `flutter_staggered_grid_view: ^0.7.0` - Pinterest-style grid layouts
+- `skeletonizer: ^2.1.0` - Loading skeleton animations
+- `marquee: ^2.3.0` - Scrolling text animations
+
+## 🚀 Backend & Services
+
+### Appwrite Backend-as-a-Service
+- `appwrite: ^17.0.1` - Latest Appwrite SDK
+
+**Best Practices:**
+- ✅ Use Appwrite for authentication, database, and cloud functions
+- ✅ Implement proper error handling for network requests
+- ✅ Use Appwrite's real-time subscriptions for live data
+
+### Firebase Integration
+- `firebase_core: ^3.15.1` - Firebase core functionality
+- `firebase_messaging: ^15.2.5` - Push notifications
+
+**Best Practices:**
+- ✅ Initialize Firebase in main.dart before runApp()
+- ✅ Handle background message processing
+- ✅ Implement proper permission handling for notifications
+
+## 📱 Forms & Input
+
+### Form Management
+- `flutter_form_builder: ^10.1.0` - Powerful form building
+- `form_builder_validators: ^11.2.0` - Pre-built validation rules
+- `form_builder_image_picker: ^4.3.1` - Image picker form field
+- `phone_form_field: ^10.0.8` - International phone number input
+- `dropdown_button2: ^2.3.9` - Enhanced dropdown widgets
+- `dropdown_search: ^6.0.2` - Searchable dropdown
+
+**Best Practices:**
+- ✅ Use FormBuilder for complex forms
+- ✅ Implement proper validation with meaningful error messages
+- ✅ Handle form state management with Riverpod providers
+
+## 🎵 Media & Content
+
+### Video & Audio
+- `youtube_player_flutter: ^9.1.1` - YouTube video integration
+- `flutter_tts: ^4.2.3` - Text-to-speech functionality
+- `image_picker: ^1.1.2` - Device camera/gallery access
+
+### Real-time Communication
+- `livekit_client: ^2.4.6` - WebRTC for live streaming
+- `flutter_webrtc: ^0.14.1` - Core WebRTC support
+
+**Best Practices:**
+- ✅ Handle video player lifecycle properly
+- ✅ Implement proper permission handling for camera/microphone
+- ✅ Use LiveKit for scalable real-time features
+
+## 🌐 Web & Networking
+
+### Web Integration
+- `flutter_inappwebview: ^6.1.5` - In-app web browser
+- `html_editor_enhanced` (Git dependency) - Rich text editor
+- `flutter_html: ^3.0.0` - HTML rendering
+- `url_strategy: ^0.3.0` - Web URL strategy
+- `url_launcher: ^6.3.1` - External URL launching
+
+**Best Practices:**
+- ✅ Use InAppWebView for embedded web content
+- ⚠️ **Git Dependency**: Monitor html_editor_enhanced for official releases
+- ✅ Handle web-specific routing with url_strategy
+
+## 💾 Data & Storage
+
+### Local Storage
+- `hive_ce: ^2.11.3` - Fast local database
+- `hive_ce_flutter: ^2.3.1` - Flutter integration for Hive
+- `hive_ce_generator: 1.9.2` - Code generation for Hive
+
+**Best Practices:**
+- ✅ Use Hive for offline-first data storage
+- ✅ Generate type adapters with hive_generator
+- ✅ Implement proper database initialization and cleanup
+
+### Caching
+- `cached_memory_image: ^1.5.0` - Efficient image caching
+
+## 🔧 Code Generation & Development
+
+### Code Generation Tools
+- `build_runner: ^2.5.4` - Code generation runner
+- `freezed: ^3.1.0` - Immutable classes generation
+- `freezed_annotation: ^3.1.0` - Freezed annotations
+- `json_annotation: ^4.9.0` - JSON serialization annotations
+- `json_serializable: ^6.9.5` - JSON code generation
+
+**Best Practices:**
+- ✅ Run `flutter packages pub run build_runner build` after model changes
+- ✅ Use `@freezed` for immutable data classes
+- ✅ Implement proper JSON serialization for API models
+
+### Development Tools
+- `flutter_lints: ^6.0.0` - Official Flutter linting rules
+- `custom_lint: ^0.7.5` - Custom linting capabilities
+- `faker: ^2.2.0` - Test data generation
+- `flutter_launcher_icons: ^0.14.4` - App icon generation
+
+## 📦 Additional Dependencies
+
+### Utilities
+- `fluttertoast: ^8.2.12` - Toast notifications
+- `share_plus: ^11.0.0` - Native sharing functionality
+- `timeago: ^3.7.1` - Human-readable time formatting
+- `permission_handler: ^12.0.0` - Device permissions management
+- `lazy_load_scrollview: ^1.3.0` - Infinite scrolling
+- `flutter_native_splash: ^2.4.6` - Native splash screen
+- `flutter_background: ^1.3.0` - Background execution
+
+### Custom Dependencies
+- `chat_bubbles` (Local path) - Custom chat UI components
+
+## ⚠️ Version Considerations
+
+### Stable Dependencies
+- Most dependencies are using stable, up-to-date versions
+- Riverpod ecosystem is consistently versioned at 2.6.x
+- Firebase dependencies are on latest stable releases
+
+### Watch for Updates
+- `flutter_screenutil: ^6.0.0-alpha.1` - Currently alpha, monitor for stable release
+- `html_editor_enhanced` - Git dependency, watch for pub.dev release
+- `chat_bubbles` - Local dependency, ensure it's maintained
+
+### Dependency Overrides
+```yaml
+device_info_plus: ^11.5.0
+async: 2.13.0
+flutter_web_auth_2: ^5.0.0-alpha.3
+lints: ^6.0.0
+```
+
+**Best Practices:**
+- ✅ Regularly run `flutter pub outdated` to check for updates
+- ✅ Test thoroughly when updating major versions
+- ✅ Keep dependency overrides minimal and documented
+- ✅ Monitor alpha/beta dependencies for stability issues
+
+## 🏆 Architecture Recommendations
+
+1. **State Management**: Stick with Riverpod ecosystem for consistency
+2. **UI Components**: Leverage Material 3 with FlexColorScheme
+3. **Backend**: Appwrite + Firebase hybrid approach works well
+4. **Real-time**: LiveKit for streaming, Appwrite for general real-time data
+5. **Forms**: FormBuilder for complex forms, native widgets for simple ones
+6. **Storage**: Hive for local data, Appwrite for cloud persistence
