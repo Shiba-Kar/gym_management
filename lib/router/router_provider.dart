@@ -66,8 +66,14 @@ String? _handleRedirect(Ref ref, GoRouterState state) {
     if (hasProfile && isTechnician) {
       return const TechnicianRoute().location;
     }
-    // Handle admin users
+
+    // Handle admin users - allow them to access admin routes
     if (isAdmin) {
+      // If admin is trying to access admin routes, allow it
+      if (path.startsWith('/admin')) {
+        return null; // Allow navigation to admin routes
+      }
+      // If admin is not on an admin route, redirect to admin dashboard
       return const AdminRoute().location;
     }
 

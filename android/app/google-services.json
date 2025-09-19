@@ -12,7 +12,12 @@
           "package_name": "com.empowerfitness.emp"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "508567238977-5tft9l9lgo6ol3drbn3m12vfkerr4v6i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBxztBtwOOK_fZwY8WpmVYJIFbAW2LbP3U"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "508567238977-5tft9l9lgo6ol3drbn3m12vfkerr4v6i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

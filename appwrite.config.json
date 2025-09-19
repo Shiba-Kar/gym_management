@@ -745,8 +745,7 @@
                 "any"
             ],
             "events": [
-                "databases.*.collections.*.update",
-                "databases.*.collections.*.create"
+                "databases.689e339500081bcd7a32.collections.profile.documents.*.update"
             ],
             "scopes": [
                 "sessions.write",
@@ -772,6 +771,31 @@
             "entrypoint": "lib/main.dart",
             "commands": "dart pub get",
             "path": "appwrite_functions/on_profile_update"
+        },
+        {
+            "$id": "68c67950001c5310c0db",
+            "name": "on_ticket_delete_delete_media",
+            "runtime": "dart-3.3",
+            "specification": "s-1vcpu-512mb",
+            "execute": [
+                "any"
+            ],
+            "events": [
+                "databases.689e339500081bcd7a32.collections.service_tickets.documents.*.delete"
+            ],
+            "scopes": [
+                "files.read",
+                "files.write",
+                "buckets.read",
+                "buckets.write"
+            ],
+            "schedule": "",
+            "timeout": 15,
+            "enabled": true,
+            "logging": true,
+            "entrypoint": "lib/main.dart",
+            "commands": "dart pub get",
+            "path": "appwrite_functions/on_ticket_delete_delete_media"
         }
     ]
 }

@@ -1,0 +1,18 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "admin",
+            "request": "launch",
+            "type": "dart",
+            "env": {
+                "APPWRITE_FUNCTION_PROJECT_ID": "689d62ec002307011781",
+                "APPWRITE_API_KEY": "standard_750674404a4b244810cb3f584f32c93a0727d7dc76dc1f909d64f531725f54ebaf21e15639b444851467bb05843f8a0fe27310f91445d6d2a4fc1e02d7f50c7b3742b8a3a14be3d5b872611107fc1e905c6b7e1a847928bfdc4f18b750bf8a558b4a261d03fe7ff113b048bd2a72ea1d853ac3ffca0682a47ba364ce309c2d33",
+                "ENDPOINT": "https://api.karsmiths.com/v1"
+            },
+        }
+    ]
+}

@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.gymManagement</string>
+	<string>com.empowerfitness.emp</string>
 	<key>PROJECT_ID</key>
 	<string>empowerfitnesss</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:508567238977:ios:b1eacddd0a043b2906c9c0</string>
+	<string>1:508567238977:ios:de67ccc6ba3b0c7d06c9c0</string>
 </dict>
 </plist>

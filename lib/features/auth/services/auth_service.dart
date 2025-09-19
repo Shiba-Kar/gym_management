@@ -81,7 +81,7 @@ class AuthService {
     try {
       // await account.deleteSession(sessionId: 'current');
 
-      await account.deleteSessions();
+      await account.deleteSession(sessionId: 'current');
       // await authBox.delete('appUserCache');
       // await authBox.clear();
       return;

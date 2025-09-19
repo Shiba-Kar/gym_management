@@ -59,10 +59,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDI8EnhFbIRWXe6LRWJSxFzTTMzjEaDgzU',
-    appId: '1:508567238977:ios:b1eacddd0a043b2906c9c0',
+    appId: '1:508567238977:ios:de67ccc6ba3b0c7d06c9c0',
     messagingSenderId: '508567238977',
     projectId: 'empowerfitnesss',
     storageBucket: 'empowerfitnesss.firebasestorage.app',
-    iosBundleId: 'com.example.gymManagement',
+    iosBundleId: 'com.empowerfitness.emp',
   );
+
 }

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gym_management/router/routes.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
-import '../models/admin_dashboard_data.dart';
+import '../../models/models.dart';
+import '../providers/admin_tickets_provider.dart';
 
-class RecentTicketsCard extends StatelessWidget {
-  final List<RecentTicket> tickets;
-
-  const RecentTicketsCard({
-    super.key,
-    required this.tickets,
-  });
+class RecentTicketsSection extends HookConsumerWidget {
+  const RecentTicketsSection({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ticketsAsync = ref.watch(adminTicketsNotifierProvider);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
@@ -27,45 +27,61 @@ class RecentTicketsCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   'Recent Tickets',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
                 const Spacer(),
                 TextButton(
-                  onPressed: () {
-                    // TODO: Navigate to all tickets
-                  },
+                  onPressed: () => context.push(AdminTicketsRoute().location),
                   child: const Text('View All'),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            if (tickets.isEmpty)
-              const Center(
+            ticketsAsync.when(
+              data: (tickets) {
+                if (tickets.isEmpty) {
+                  return const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(32.0),
+                      child: Text('No recent tickets'),
+                    ),
+                  );
+                }
+                // Show only the latest 5 tickets
+                final latestTickets = tickets.take(5).toList();
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: latestTickets.length,
+                  separatorBuilder: (context, index) => const Divider(),
+                  itemBuilder: (context, index) {
+                    final ticket = latestTickets[index];
+                    return _buildTicketItem(context, ticket);
+                  },
+                );
+              },
+              loading: () => const Center(
                 child: Padding(
                   padding: EdgeInsets.all(32.0),
-                  child: Text('No recent tickets'),
+                  child: CircularProgressIndicator(),
                 ),
-              )
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: tickets.length,
-                separatorBuilder: (context, index) => const Divider(),
-                itemBuilder: (context, index) {
-                  final ticket = tickets[index];
-                  return _buildTicketItem(context, ticket);
-                },
               ),
+              error: (error, stackTrace) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(32.0),
+                  child: Text('Error loading tickets: $error'),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTicketItem(BuildContext context, RecentTicket ticket) {
+  Widget _buildTicketItem(BuildContext context, CustomerTicket ticket) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
@@ -75,7 +91,7 @@ class RecentTicketsCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  ticket.title,
+                  ticket.issueDescription,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w500,
                   ),
@@ -84,15 +100,15 @@ class RecentTicketsCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Customer: ${ticket.customerName}',
+                  'Customer ID: ${ticket.customerId}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-                if (ticket.technicianName != null) ...[
+                if (ticket.assignedTechnicianId != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Technician: ${ticket.technicianName}',
+                    'Technician ID: ${ticket.assignedTechnicianId}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -112,9 +128,9 @@ class RecentTicketsCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _buildStatusChip(context, ticket.status),
+              _buildStatusChip(context, ticket.status.name),
               const SizedBox(height: 8),
-              _buildPriorityChip(context, ticket.priority),
+              _buildPriorityChip(context, ticket.priority.name),
             ],
           ),
         ],
@@ -125,7 +141,7 @@ class RecentTicketsCard extends StatelessWidget {
   Widget _buildStatusChip(BuildContext context, String status) {
     Color color;
     IconData icon;
-    
+
     switch (status) {
       case 'open':
         color = Colors.orange;
@@ -175,7 +191,7 @@ class RecentTicketsCard extends StatelessWidget {
 
   Widget _buildPriorityChip(BuildContext context, String priority) {
     Color color;
-    
+
     switch (priority) {
       case 'low':
         color = Colors.green;

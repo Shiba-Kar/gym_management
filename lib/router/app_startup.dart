@@ -4,7 +4,7 @@ import '../features/auth/providers/providers.dart';
 import '../config/utils.dart';
 part 'app_startup.g.dart';
 
-@Riverpod(keepAlive: true)
+@Riverpod(keepAlive: false)
 Future<void> appStartup(Ref ref) async {
   ref.onDispose(() {
     ref.invalidate(authProvider);

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:gym_management/features/auth/views/views.dart';
 import 'package:gym_management/features/customers/views/customer_view.dart';
+import 'package:gym_management/features/models/customer_ticket.dart';
 
-import '../features/admin/views/admin_view.dart';
+import '../features/admin/views/views.dart';
 import '../features/technisians/views/views.dart';
 
 part 'routes.g.dart';
@@ -69,6 +70,27 @@ class AdminRoute extends GoRouteData with _$AdminRoute {
 
   @override
   Widget build(BuildContext context, GoRouterState state) => const AdminView();
+}
+
+@TypedGoRoute<AdminTicketsRoute>(path: AdminTicketsRoute.path)
+class AdminTicketsRoute extends GoRouteData with _$AdminTicketsRoute {
+  const AdminTicketsRoute();
+  static const path = '/admin/tickets';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const TicketsView();
+}
+
+@TypedGoRoute<AdminTicketsDetailsRoute>(path: AdminTicketsDetailsRoute.path)
+class AdminTicketsDetailsRoute extends GoRouteData
+    with _$AdminTicketsDetailsRoute {
+  const AdminTicketsDetailsRoute();
+  static const path = '/admin/tickets_details';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      TicketsDetailsView(state.extra as CustomerTicket);
 }
 
 ////////////////////////////////////////////////////
