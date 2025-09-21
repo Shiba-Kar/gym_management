@@ -11,7 +11,7 @@ class TechnicianSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final technicians = ref.watch(techProvider);
+    final technicians = ref.watch(techniciansProvider);
 
     return technicians.when(
       data: (data) => _buildTechnicianSection(context, data),

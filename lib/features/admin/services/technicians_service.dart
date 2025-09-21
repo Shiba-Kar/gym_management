@@ -5,12 +5,12 @@ import 'package:gym_management/config/appwrite_config.dart';
 import 'package:gym_management/config/utils.dart';
 import '../../auth/models/profile.dart';
 
-class TecService {
+class TechniciansService {
   final Databases databases;
   final Storage storage;
   final Functions functions;
 
-  const TecService(this.databases, this.storage, this.functions);
+  const TechniciansService(this.databases, this.storage, this.functions);
 
   Future<bool> registerTechnician(String email, String name) async {
     try {

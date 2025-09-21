@@ -1,2 +1,1 @@
-export 'tec_providers.dart';
-export 'technician_dashboard_provider.dart';
+export 'technician_tickets_provider.dart';

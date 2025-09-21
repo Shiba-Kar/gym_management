@@ -7,9 +7,9 @@ import 'package:timeago/timeago.dart' as timeago;
 
 import '../../auth/providers/auth_provider.dart';
 import '../../models/models.dart';
-import '../providers/admin_tickets_provider.dart';
-import '../../technisians/providers/tec_providers.dart';
+
 import '../../auth/models/profile.dart';
+import '../providers/providers.dart';
 
 class TicketsView extends HookConsumerWidget {
   const TicketsView({super.key});
@@ -17,7 +17,7 @@ class TicketsView extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ticketsAsync = ref.watch(adminTicketsNotifierProvider);
-    final techniciansAsync = ref.watch(techProvider);
+    final techniciansAsync = ref.watch(techniciansProvider);
     final authNotifier = ref.read(authProvider.notifier);
 
     return Scaffold(
@@ -196,7 +196,7 @@ class TicketsView extends HookConsumerWidget {
                     const Icon(Icons.engineering, size: 16, color: Colors.blue),
                     const SizedBox(width: 4),
                     Text(
-                      'Assigned to: ${ticket.assignedTechnicianId}',
+                      'Assigned to: ${ticket.technicianProfile?.name} (${ticket.technicianProfile?.phone})',
                       style: const TextStyle(fontSize: 14, color: Colors.blue),
                     ),
                   ],
@@ -436,11 +436,7 @@ class TicketsView extends HookConsumerWidget {
                             ref.read(authProvider).value?.$id ?? '',
                           );
                       if (success) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Ticket assigned successfully'),
-                          ),
-                        );
+                        Utils.toast('Ticket assigned successfully');
                       }
                     },
                   ),

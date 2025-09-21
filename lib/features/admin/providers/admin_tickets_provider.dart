@@ -97,19 +97,44 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
   /// Fetch profile for a single ticket
   Future<CustomerTicket> _fetchProfileForTicket(CustomerTicket ticket) async {
     try {
-      final profileResult = await ref
+      // Fetch customer profile
+      final customerProfileResult = await ref
           .read(appwriteDatabaseProvider)
           .listDocuments(
             databaseId: AppwriteConfig.databaseId,
             collectionId: AppwriteConfig.profileCollectionId,
-            queries: [Query.equal('user_id', ticket.customerId)],
+            queries: [Query.equal('user_id', ticket.assignedTechnicianId)],
           );
 
-      if (profileResult.documents.isNotEmpty) {
-        final profile = Profile.fromJson(profileResult.documents.first.data);
-        return ticket.copyWith(profile: profile);
+      Profile? customerProfile;
+      if (customerProfileResult.documents.isNotEmpty) {
+        customerProfile = Profile.fromJson(
+          customerProfileResult.documents.first.data,
+        );
       }
-      return ticket;
+
+      // Fetch technician profile if assigned
+      Profile? technicianProfile;
+      if (ticket.assignedTechnicianId != null) {
+        final technicianProfileResult = await ref
+            .read(appwriteDatabaseProvider)
+            .listDocuments(
+              databaseId: AppwriteConfig.databaseId,
+              collectionId: AppwriteConfig.profileCollectionId,
+              queries: [Query.equal('user_id', ticket.assignedTechnicianId!)],
+            );
+
+        if (technicianProfileResult.documents.isNotEmpty) {
+          technicianProfile = Profile.fromJson(
+            technicianProfileResult.documents.first.data,
+          );
+        }
+      }
+
+      return ticket.copyWith(
+        profile: customerProfile,
+        technicianProfile: technicianProfile,
+      );
     } on AppwriteException catch (e) {
       Utils.debLog('Error fetching profile for ticket: $e');
       return ticket;
@@ -173,8 +198,15 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
 
       // Update tickets with their corresponding profiles
       return tickets.map((ticket) {
-        final profile = profileMap[ticket.customerId];
-        return ticket.copyWith(profile: profile);
+        final customerProfile = profileMap[ticket.customerId];
+        final technicianProfile = ticket.assignedTechnicianId != null
+            ? profileMap[ticket.assignedTechnicianId!]
+            : null;
+
+        return ticket.copyWith(
+          profile: customerProfile,
+          technicianProfile: technicianProfile,
+        );
       }).toList();
     } on AppwriteException catch (e) {
       Utils.debLog('Error fetching profiles for tickets: $e');

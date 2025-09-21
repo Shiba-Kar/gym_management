@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CustomerTicket {
 
-@JsonKey(name: '\$id') String get id;@JsonKey(name: 'ticket_number') String get ticketNumber;@JsonKey(name: 'equipment_id') String? get equipmentId;@JsonKey(name: 'customer_id') String get customerId;@JsonKey(includeFromJson: false, includeToJson: false) Profile? get profile;@JsonKey(name: 'assigned_technician_id') String? get assignedTechnicianId;@JsonKey(name: 'assigned_by_admin_id') String? get assignedByAdminId;@JsonKey(name: 'status') TicketStatus get status;@JsonKey(name: 'priority') TicketPriority get priority;@JsonKey(name: 'issue_description') String get issueDescription;@JsonKey(name: 'location') String get location;@JsonKey(name: 'scheduled_date') DateTime? get scheduledDate;@JsonKey(name: '\$createdAt') DateTime get createdAt;@JsonKey(name: '\$updatedAt') DateTime get updatedAt;@JsonKey(name: 'media') List<String> get media;@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? get images;
+@JsonKey(name: '\$id') String get id;@JsonKey(name: 'ticket_number') String get ticketNumber;@JsonKey(name: 'customer_id') String get customerId;@JsonKey(includeFromJson: false, includeToJson: false) Profile? get profile;@JsonKey(name: 'assigned_technician_id') String? get assignedTechnicianId;@JsonKey(includeFromJson: false, includeToJson: false) Profile? get technicianProfile;@JsonKey(name: 'assigned_by_admin_id') String? get assignedByAdminId;@JsonKey(name: 'status') TicketStatus get status;@JsonKey(name: 'priority') TicketPriority get priority;@JsonKey(name: 'issue_description') String get issueDescription;@JsonKey(name: 'location') String get location;@JsonKey(name: 'scheduled_date') DateTime? get scheduledDate;@JsonKey(name: '\$createdAt') DateTime get createdAt;@JsonKey(name: '\$updatedAt') DateTime get updatedAt;@JsonKey(name: 'media') List<String> get media;@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? get images;
 /// Create a copy of CustomerTicket
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CustomerTicketCopyWith<CustomerTicket> get copyWith => _$CustomerTicketCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomerTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.ticketNumber, ticketNumber) || other.ticketNumber == ticketNumber)&&(identical(other.equipmentId, equipmentId) || other.equipmentId == equipmentId)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.assignedTechnicianId, assignedTechnicianId) || other.assignedTechnicianId == assignedTechnicianId)&&(identical(other.assignedByAdminId, assignedByAdminId) || other.assignedByAdminId == assignedByAdminId)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.issueDescription, issueDescription) || other.issueDescription == issueDescription)&&(identical(other.location, location) || other.location == location)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.media, media)&&const DeepCollectionEquality().equals(other.images, images));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CustomerTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.ticketNumber, ticketNumber) || other.ticketNumber == ticketNumber)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.assignedTechnicianId, assignedTechnicianId) || other.assignedTechnicianId == assignedTechnicianId)&&(identical(other.technicianProfile, technicianProfile) || other.technicianProfile == technicianProfile)&&(identical(other.assignedByAdminId, assignedByAdminId) || other.assignedByAdminId == assignedByAdminId)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.issueDescription, issueDescription) || other.issueDescription == issueDescription)&&(identical(other.location, location) || other.location == location)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other.media, media)&&const DeepCollectionEquality().equals(other.images, images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ticketNumber,equipmentId,customerId,profile,assignedTechnicianId,assignedByAdminId,status,priority,issueDescription,location,scheduledDate,createdAt,updatedAt,const DeepCollectionEquality().hash(media),const DeepCollectionEquality().hash(images));
+int get hashCode => Object.hash(runtimeType,id,ticketNumber,customerId,profile,assignedTechnicianId,technicianProfile,assignedByAdminId,status,priority,issueDescription,location,scheduledDate,createdAt,updatedAt,const DeepCollectionEquality().hash(media),const DeepCollectionEquality().hash(images));
 
 @override
 String toString() {
-  return 'CustomerTicket(id: $id, ticketNumber: $ticketNumber, equipmentId: $equipmentId, customerId: $customerId, profile: $profile, assignedTechnicianId: $assignedTechnicianId, assignedByAdminId: $assignedByAdminId, status: $status, priority: $priority, issueDescription: $issueDescription, location: $location, scheduledDate: $scheduledDate, createdAt: $createdAt, updatedAt: $updatedAt, media: $media, images: $images)';
+  return 'CustomerTicket(id: $id, ticketNumber: $ticketNumber, customerId: $customerId, profile: $profile, assignedTechnicianId: $assignedTechnicianId, technicianProfile: $technicianProfile, assignedByAdminId: $assignedByAdminId, status: $status, priority: $priority, issueDescription: $issueDescription, location: $location, scheduledDate: $scheduledDate, createdAt: $createdAt, updatedAt: $updatedAt, media: $media, images: $images)';
 }
 
 
@@ -48,11 +48,11 @@ abstract mixin class $CustomerTicketCopyWith<$Res>  {
   factory $CustomerTicketCopyWith(CustomerTicket value, $Res Function(CustomerTicket) _then) = _$CustomerTicketCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: '\$id') String id,@JsonKey(name: 'ticket_number') String ticketNumber,@JsonKey(name: 'equipment_id') String? equipmentId,@JsonKey(name: 'customer_id') String customerId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? profile,@JsonKey(name: 'assigned_technician_id') String? assignedTechnicianId,@JsonKey(name: 'assigned_by_admin_id') String? assignedByAdminId,@JsonKey(name: 'status') TicketStatus status,@JsonKey(name: 'priority') TicketPriority priority,@JsonKey(name: 'issue_description') String issueDescription,@JsonKey(name: 'location') String location,@JsonKey(name: 'scheduled_date') DateTime? scheduledDate,@JsonKey(name: '\$createdAt') DateTime createdAt,@JsonKey(name: '\$updatedAt') DateTime updatedAt,@JsonKey(name: 'media') List<String> media,@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? images
+@JsonKey(name: '\$id') String id,@JsonKey(name: 'ticket_number') String ticketNumber,@JsonKey(name: 'customer_id') String customerId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? profile,@JsonKey(name: 'assigned_technician_id') String? assignedTechnicianId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? technicianProfile,@JsonKey(name: 'assigned_by_admin_id') String? assignedByAdminId,@JsonKey(name: 'status') TicketStatus status,@JsonKey(name: 'priority') TicketPriority priority,@JsonKey(name: 'issue_description') String issueDescription,@JsonKey(name: 'location') String location,@JsonKey(name: 'scheduled_date') DateTime? scheduledDate,@JsonKey(name: '\$createdAt') DateTime createdAt,@JsonKey(name: '\$updatedAt') DateTime updatedAt,@JsonKey(name: 'media') List<String> media,@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? images
 });
 
 
-$ProfileCopyWith<$Res>? get profile;
+$ProfileCopyWith<$Res>? get profile;$ProfileCopyWith<$Res>? get technicianProfile;
 
 }
 /// @nodoc
@@ -65,15 +65,15 @@ class _$CustomerTicketCopyWithImpl<$Res>
 
 /// Create a copy of CustomerTicket
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ticketNumber = null,Object? equipmentId = freezed,Object? customerId = null,Object? profile = freezed,Object? assignedTechnicianId = freezed,Object? assignedByAdminId = freezed,Object? status = null,Object? priority = null,Object? issueDescription = null,Object? location = null,Object? scheduledDate = freezed,Object? createdAt = null,Object? updatedAt = null,Object? media = null,Object? images = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? ticketNumber = null,Object? customerId = null,Object? profile = freezed,Object? assignedTechnicianId = freezed,Object? technicianProfile = freezed,Object? assignedByAdminId = freezed,Object? status = null,Object? priority = null,Object? issueDescription = null,Object? location = null,Object? scheduledDate = freezed,Object? createdAt = null,Object? updatedAt = null,Object? media = null,Object? images = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ticketNumber: null == ticketNumber ? _self.ticketNumber : ticketNumber // ignore: cast_nullable_to_non_nullable
-as String,equipmentId: freezed == equipmentId ? _self.equipmentId : equipmentId // ignore: cast_nullable_to_non_nullable
-as String?,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
+as String,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as Profile?,assignedTechnicianId: freezed == assignedTechnicianId ? _self.assignedTechnicianId : assignedTechnicianId // ignore: cast_nullable_to_non_nullable
-as String?,assignedByAdminId: freezed == assignedByAdminId ? _self.assignedByAdminId : assignedByAdminId // ignore: cast_nullable_to_non_nullable
+as String?,technicianProfile: freezed == technicianProfile ? _self.technicianProfile : technicianProfile // ignore: cast_nullable_to_non_nullable
+as Profile?,assignedByAdminId: freezed == assignedByAdminId ? _self.assignedByAdminId : assignedByAdminId // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TicketStatus,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as TicketPriority,issueDescription: null == issueDescription ? _self.issueDescription : issueDescription // ignore: cast_nullable_to_non_nullable
@@ -97,6 +97,18 @@ $ProfileCopyWith<$Res>? get profile {
 
   return $ProfileCopyWith<$Res>(_self.profile!, (value) {
     return _then(_self.copyWith(profile: value));
+  });
+}/// Create a copy of CustomerTicket
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ProfileCopyWith<$Res>? get technicianProfile {
+    if (_self.technicianProfile == null) {
+    return null;
+  }
+
+  return $ProfileCopyWith<$Res>(_self.technicianProfile!, (value) {
+    return _then(_self.copyWith(technicianProfile: value));
   });
 }
 }
@@ -180,10 +192,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'equipment_id')  String? equipmentId, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? technicianProfile, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CustomerTicket() when $default != null:
-return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
+return $default(_that.id,_that.ticketNumber,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.technicianProfile,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
   return orElse();
 
 }
@@ -201,10 +213,10 @@ return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'equipment_id')  String? equipmentId, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? technicianProfile, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)  $default,) {final _that = this;
 switch (_that) {
 case _CustomerTicket():
-return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
+return $default(_that.id,_that.ticketNumber,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.technicianProfile,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -221,10 +233,10 @@ return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'equipment_id')  String? equipmentId, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: '\$id')  String id, @JsonKey(name: 'ticket_number')  String ticketNumber, @JsonKey(name: 'customer_id')  String customerId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? profile, @JsonKey(name: 'assigned_technician_id')  String? assignedTechnicianId, @JsonKey(includeFromJson: false, includeToJson: false)  Profile? technicianProfile, @JsonKey(name: 'assigned_by_admin_id')  String? assignedByAdminId, @JsonKey(name: 'status')  TicketStatus status, @JsonKey(name: 'priority')  TicketPriority priority, @JsonKey(name: 'issue_description')  String issueDescription, @JsonKey(name: 'location')  String location, @JsonKey(name: 'scheduled_date')  DateTime? scheduledDate, @JsonKey(name: '\$createdAt')  DateTime createdAt, @JsonKey(name: '\$updatedAt')  DateTime updatedAt, @JsonKey(name: 'media')  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false)  List<Uint8List>? images)?  $default,) {final _that = this;
 switch (_that) {
 case _CustomerTicket() when $default != null:
-return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
+return $default(_that.id,_that.ticketNumber,_that.customerId,_that.profile,_that.assignedTechnicianId,_that.technicianProfile,_that.assignedByAdminId,_that.status,_that.priority,_that.issueDescription,_that.location,_that.scheduledDate,_that.createdAt,_that.updatedAt,_that.media,_that.images);case _:
   return null;
 
 }
@@ -236,15 +248,15 @@ return $default(_that.id,_that.ticketNumber,_that.equipmentId,_that.customerId,_
 @JsonSerializable()
 
 class _CustomerTicket implements CustomerTicket {
-  const _CustomerTicket({@JsonKey(name: '\$id') required this.id, @JsonKey(name: 'ticket_number') required this.ticketNumber, @JsonKey(name: 'equipment_id') this.equipmentId, @JsonKey(name: 'customer_id') required this.customerId, @JsonKey(includeFromJson: false, includeToJson: false) this.profile, @JsonKey(name: 'assigned_technician_id') this.assignedTechnicianId, @JsonKey(name: 'assigned_by_admin_id') this.assignedByAdminId, @JsonKey(name: 'status') required this.status, @JsonKey(name: 'priority') required this.priority, @JsonKey(name: 'issue_description') required this.issueDescription, @JsonKey(name: 'location') required this.location, @JsonKey(name: 'scheduled_date') this.scheduledDate, @JsonKey(name: '\$createdAt') required this.createdAt, @JsonKey(name: '\$updatedAt') required this.updatedAt, @JsonKey(name: 'media') required final  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false) final  List<Uint8List>? images}): _media = media,_images = images;
+  const _CustomerTicket({@JsonKey(name: '\$id') required this.id, @JsonKey(name: 'ticket_number') required this.ticketNumber, @JsonKey(name: 'customer_id') required this.customerId, @JsonKey(includeFromJson: false, includeToJson: false) this.profile, @JsonKey(name: 'assigned_technician_id') this.assignedTechnicianId, @JsonKey(includeFromJson: false, includeToJson: false) this.technicianProfile, @JsonKey(name: 'assigned_by_admin_id') this.assignedByAdminId, @JsonKey(name: 'status') required this.status, @JsonKey(name: 'priority') required this.priority, @JsonKey(name: 'issue_description') required this.issueDescription, @JsonKey(name: 'location') required this.location, @JsonKey(name: 'scheduled_date') this.scheduledDate, @JsonKey(name: '\$createdAt') required this.createdAt, @JsonKey(name: '\$updatedAt') required this.updatedAt, @JsonKey(name: 'media') required final  List<String> media, @JsonKey(includeFromJson: false, includeToJson: false) final  List<Uint8List>? images}): _media = media,_images = images;
   factory _CustomerTicket.fromJson(Map<String, dynamic> json) => _$CustomerTicketFromJson(json);
 
 @override@JsonKey(name: '\$id') final  String id;
 @override@JsonKey(name: 'ticket_number') final  String ticketNumber;
-@override@JsonKey(name: 'equipment_id') final  String? equipmentId;
 @override@JsonKey(name: 'customer_id') final  String customerId;
 @override@JsonKey(includeFromJson: false, includeToJson: false) final  Profile? profile;
 @override@JsonKey(name: 'assigned_technician_id') final  String? assignedTechnicianId;
+@override@JsonKey(includeFromJson: false, includeToJson: false) final  Profile? technicianProfile;
 @override@JsonKey(name: 'assigned_by_admin_id') final  String? assignedByAdminId;
 @override@JsonKey(name: 'status') final  TicketStatus status;
 @override@JsonKey(name: 'priority') final  TicketPriority priority;
@@ -283,16 +295,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomerTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.ticketNumber, ticketNumber) || other.ticketNumber == ticketNumber)&&(identical(other.equipmentId, equipmentId) || other.equipmentId == equipmentId)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.assignedTechnicianId, assignedTechnicianId) || other.assignedTechnicianId == assignedTechnicianId)&&(identical(other.assignedByAdminId, assignedByAdminId) || other.assignedByAdminId == assignedByAdminId)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.issueDescription, issueDescription) || other.issueDescription == issueDescription)&&(identical(other.location, location) || other.location == location)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._media, _media)&&const DeepCollectionEquality().equals(other._images, _images));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CustomerTicket&&(identical(other.id, id) || other.id == id)&&(identical(other.ticketNumber, ticketNumber) || other.ticketNumber == ticketNumber)&&(identical(other.customerId, customerId) || other.customerId == customerId)&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.assignedTechnicianId, assignedTechnicianId) || other.assignedTechnicianId == assignedTechnicianId)&&(identical(other.technicianProfile, technicianProfile) || other.technicianProfile == technicianProfile)&&(identical(other.assignedByAdminId, assignedByAdminId) || other.assignedByAdminId == assignedByAdminId)&&(identical(other.status, status) || other.status == status)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.issueDescription, issueDescription) || other.issueDescription == issueDescription)&&(identical(other.location, location) || other.location == location)&&(identical(other.scheduledDate, scheduledDate) || other.scheduledDate == scheduledDate)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&const DeepCollectionEquality().equals(other._media, _media)&&const DeepCollectionEquality().equals(other._images, _images));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,ticketNumber,equipmentId,customerId,profile,assignedTechnicianId,assignedByAdminId,status,priority,issueDescription,location,scheduledDate,createdAt,updatedAt,const DeepCollectionEquality().hash(_media),const DeepCollectionEquality().hash(_images));
+int get hashCode => Object.hash(runtimeType,id,ticketNumber,customerId,profile,assignedTechnicianId,technicianProfile,assignedByAdminId,status,priority,issueDescription,location,scheduledDate,createdAt,updatedAt,const DeepCollectionEquality().hash(_media),const DeepCollectionEquality().hash(_images));
 
 @override
 String toString() {
-  return 'CustomerTicket(id: $id, ticketNumber: $ticketNumber, equipmentId: $equipmentId, customerId: $customerId, profile: $profile, assignedTechnicianId: $assignedTechnicianId, assignedByAdminId: $assignedByAdminId, status: $status, priority: $priority, issueDescription: $issueDescription, location: $location, scheduledDate: $scheduledDate, createdAt: $createdAt, updatedAt: $updatedAt, media: $media, images: $images)';
+  return 'CustomerTicket(id: $id, ticketNumber: $ticketNumber, customerId: $customerId, profile: $profile, assignedTechnicianId: $assignedTechnicianId, technicianProfile: $technicianProfile, assignedByAdminId: $assignedByAdminId, status: $status, priority: $priority, issueDescription: $issueDescription, location: $location, scheduledDate: $scheduledDate, createdAt: $createdAt, updatedAt: $updatedAt, media: $media, images: $images)';
 }
 
 
@@ -303,11 +315,11 @@ abstract mixin class _$CustomerTicketCopyWith<$Res> implements $CustomerTicketCo
   factory _$CustomerTicketCopyWith(_CustomerTicket value, $Res Function(_CustomerTicket) _then) = __$CustomerTicketCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: '\$id') String id,@JsonKey(name: 'ticket_number') String ticketNumber,@JsonKey(name: 'equipment_id') String? equipmentId,@JsonKey(name: 'customer_id') String customerId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? profile,@JsonKey(name: 'assigned_technician_id') String? assignedTechnicianId,@JsonKey(name: 'assigned_by_admin_id') String? assignedByAdminId,@JsonKey(name: 'status') TicketStatus status,@JsonKey(name: 'priority') TicketPriority priority,@JsonKey(name: 'issue_description') String issueDescription,@JsonKey(name: 'location') String location,@JsonKey(name: 'scheduled_date') DateTime? scheduledDate,@JsonKey(name: '\$createdAt') DateTime createdAt,@JsonKey(name: '\$updatedAt') DateTime updatedAt,@JsonKey(name: 'media') List<String> media,@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? images
+@JsonKey(name: '\$id') String id,@JsonKey(name: 'ticket_number') String ticketNumber,@JsonKey(name: 'customer_id') String customerId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? profile,@JsonKey(name: 'assigned_technician_id') String? assignedTechnicianId,@JsonKey(includeFromJson: false, includeToJson: false) Profile? technicianProfile,@JsonKey(name: 'assigned_by_admin_id') String? assignedByAdminId,@JsonKey(name: 'status') TicketStatus status,@JsonKey(name: 'priority') TicketPriority priority,@JsonKey(name: 'issue_description') String issueDescription,@JsonKey(name: 'location') String location,@JsonKey(name: 'scheduled_date') DateTime? scheduledDate,@JsonKey(name: '\$createdAt') DateTime createdAt,@JsonKey(name: '\$updatedAt') DateTime updatedAt,@JsonKey(name: 'media') List<String> media,@JsonKey(includeFromJson: false, includeToJson: false) List<Uint8List>? images
 });
 
 
-@override $ProfileCopyWith<$Res>? get profile;
+@override $ProfileCopyWith<$Res>? get profile;@override $ProfileCopyWith<$Res>? get technicianProfile;
 
 }
 /// @nodoc
@@ -320,15 +332,15 @@ class __$CustomerTicketCopyWithImpl<$Res>
 
 /// Create a copy of CustomerTicket
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ticketNumber = null,Object? equipmentId = freezed,Object? customerId = null,Object? profile = freezed,Object? assignedTechnicianId = freezed,Object? assignedByAdminId = freezed,Object? status = null,Object? priority = null,Object? issueDescription = null,Object? location = null,Object? scheduledDate = freezed,Object? createdAt = null,Object? updatedAt = null,Object? media = null,Object? images = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? ticketNumber = null,Object? customerId = null,Object? profile = freezed,Object? assignedTechnicianId = freezed,Object? technicianProfile = freezed,Object? assignedByAdminId = freezed,Object? status = null,Object? priority = null,Object? issueDescription = null,Object? location = null,Object? scheduledDate = freezed,Object? createdAt = null,Object? updatedAt = null,Object? media = null,Object? images = freezed,}) {
   return _then(_CustomerTicket(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,ticketNumber: null == ticketNumber ? _self.ticketNumber : ticketNumber // ignore: cast_nullable_to_non_nullable
-as String,equipmentId: freezed == equipmentId ? _self.equipmentId : equipmentId // ignore: cast_nullable_to_non_nullable
-as String?,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
+as String,customerId: null == customerId ? _self.customerId : customerId // ignore: cast_nullable_to_non_nullable
 as String,profile: freezed == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as Profile?,assignedTechnicianId: freezed == assignedTechnicianId ? _self.assignedTechnicianId : assignedTechnicianId // ignore: cast_nullable_to_non_nullable
-as String?,assignedByAdminId: freezed == assignedByAdminId ? _self.assignedByAdminId : assignedByAdminId // ignore: cast_nullable_to_non_nullable
+as String?,technicianProfile: freezed == technicianProfile ? _self.technicianProfile : technicianProfile // ignore: cast_nullable_to_non_nullable
+as Profile?,assignedByAdminId: freezed == assignedByAdminId ? _self.assignedByAdminId : assignedByAdminId // ignore: cast_nullable_to_non_nullable
 as String?,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TicketStatus,priority: null == priority ? _self.priority : priority // ignore: cast_nullable_to_non_nullable
 as TicketPriority,issueDescription: null == issueDescription ? _self.issueDescription : issueDescription // ignore: cast_nullable_to_non_nullable
@@ -353,6 +365,18 @@ $ProfileCopyWith<$Res>? get profile {
 
   return $ProfileCopyWith<$Res>(_self.profile!, (value) {
     return _then(_self.copyWith(profile: value));
+  });
+}/// Create a copy of CustomerTicket
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ProfileCopyWith<$Res>? get technicianProfile {
+    if (_self.technicianProfile == null) {
+    return null;
+  }
+
+  return $ProfileCopyWith<$Res>(_self.technicianProfile!, (value) {
+    return _then(_self.copyWith(technicianProfile: value));
   });
 }
 }

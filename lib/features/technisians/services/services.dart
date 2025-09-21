@@ -1,1 +1,1 @@
-export 'tec_service.dart';
+export '../../admin/services/technicians_service.dart';

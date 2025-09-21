@@ -100,7 +100,7 @@ class RecentTicketsSection extends HookConsumerWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Customer ID: ${ticket.customerId}',
+                  'Customer: ${ticket.profile?.name ?? 'Unknown'}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -108,7 +108,7 @@ class RecentTicketsSection extends HookConsumerWidget {
                 if (ticket.assignedTechnicianId != null) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Technician ID: ${ticket.assignedTechnicianId}',
+                    'Technician: ${ticket.technicianProfile?.name ?? 'Unknown'}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),

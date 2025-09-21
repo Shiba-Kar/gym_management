@@ -40,10 +40,11 @@ abstract class CustomerTicket with _$CustomerTicket {
   const factory CustomerTicket({
     @JsonKey(name: '\$id') required String id,
     @JsonKey(name: 'ticket_number') required String ticketNumber,
-    @JsonKey(name: 'equipment_id') String? equipmentId,
     @JsonKey(name: 'customer_id') required String customerId,
     @JsonKey(includeFromJson: false, includeToJson: false) Profile? profile,
     @JsonKey(name: 'assigned_technician_id') String? assignedTechnicianId,
+    @JsonKey(includeFromJson: false, includeToJson: false)
+    Profile? technicianProfile,
     @JsonKey(name: 'assigned_by_admin_id') String? assignedByAdminId,
     @JsonKey(name: 'status') required TicketStatus status,
     @JsonKey(name: 'priority') required TicketPriority priority,

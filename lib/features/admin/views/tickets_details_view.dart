@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:form_builder_image_picker/form_builder_image_picker.dart';
 import 'package:gym_management/config/utils.dart';
+import 'package:gym_management/features/admin/providers/technicians_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../models/customer_ticket.dart';
 import '../providers/admin_tickets_provider.dart';
-import '../../technisians/providers/tec_providers.dart';
 import '../../auth/models/profile.dart';
 import '../../auth/providers/auth_provider.dart';
 
@@ -18,7 +18,7 @@ class TicketsDetailsView extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final techniciansAsync = ref.watch(techProvider);
+    final techniciansAsync = ref.watch(techniciansProvider);
     final formKey = GlobalKey<FormBuilderState>();
 
     return Scaffold(

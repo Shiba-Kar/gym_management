@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../../technisians/widgets/widgets.dart' show TechnicianSection;
 import '../models/admin_dashboard_data.dart';
 import '../providers/admin_dashboard_provider.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/recent_tickets_section.dart';
+import '../widgets/technisian_section.dart';
 
 /// Main admin dashboard view
 class AdminView extends ConsumerWidget {

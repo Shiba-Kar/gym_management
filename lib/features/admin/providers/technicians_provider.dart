@@ -2,17 +2,17 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../config/utils.dart';
 import '../../../providers/providers.dart';
 import '../../auth/models/profile.dart';
-import '../services/tec_service.dart';
-part 'tec_providers.g.dart';
+import '../services/technicians_service.dart';
+part 'technicians_provider.g.dart';
 
 @Riverpod(keepAlive: false)
-class Tech extends _$Tech {
-  late TecService _tecSerive;
+class Technicians extends _$Technicians {
+  late TechniciansService _tecSerive;
   @override
   Future<List<Profile>> build() async {
     // Initialize auth state
     Utils.debLog("Auth provider initialized");
-    _tecSerive = TecService(
+    _tecSerive = TechniciansService(
       ref.read(appwriteDatabaseProvider),
       ref.read(appwriteStorageProvider),
       ref.read(appwriteFunctionProvider),
@@ -44,7 +44,9 @@ class Tech extends _$Tech {
   }
 
   Future<void> _initRealTime() async {
-    final rs = TecService.subscribeProfiles(ref.read(appwriteRealtimeProvider));
+    final rs = TechniciansService.subscribeProfiles(
+      ref.read(appwriteRealtimeProvider),
+    );
 
     final st = rs.stream.listen((event) async {
       Utils.debLog("Profile triggered ${event.timestamp}<-->${event.events}");

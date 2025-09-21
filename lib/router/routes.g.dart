@@ -11,6 +11,7 @@ List<RouteBase> get $appRoutes => [
   $registerRoute,
   $profileRoute,
   $technicianRoute,
+  $technicianTicketsRoute,
   $customersRoute,
   $adminRoute,
   $adminTicketsRoute,
@@ -97,6 +98,32 @@ mixin _$TechnicianRoute on GoRouteData {
 
   @override
   String get location => GoRouteData.$location('/technician');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $technicianTicketsRoute => GoRouteData.$route(
+  path: '/technician/tickets',
+  factory: _$TechnicianTicketsRoute._fromState,
+);
+
+mixin _$TechnicianTicketsRoute on GoRouteData {
+  static TechnicianTicketsRoute _fromState(GoRouterState state) =>
+      const TechnicianTicketsRoute();
+
+  @override
+  String get location => GoRouteData.$location('/technician/tickets');
 
   @override
   void go(BuildContext context) => context.go(location);

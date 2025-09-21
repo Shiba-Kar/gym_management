@@ -55,7 +55,7 @@ final class AdminTicketsNotifierProvider
 }
 
 String _$adminTicketsNotifierHash() =>
-    r'12a154869c6330d9cca64bf6e6fb7f02f5d47269';
+    r'4d7f6bb5227cb0ea7f060383c7de3ecef5c1840a';
 
 abstract class _$AdminTicketsNotifier
     extends $AsyncNotifier<List<CustomerTicket>> {

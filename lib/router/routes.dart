@@ -49,6 +49,16 @@ class TechnicianRoute extends GoRouteData with _$TechnicianRoute {
       const TechnicianView();
 }
 
+@TypedGoRoute<TechnicianTicketsRoute>(path: TechnicianTicketsRoute.path)
+class TechnicianTicketsRoute extends GoRouteData with _$TechnicianTicketsRoute {
+  const TechnicianTicketsRoute();
+  static const path = '/technician/tickets';
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const TechnicianTicketsView();
+}
+
 ////////////////////////////////////////////////////
 
 @TypedGoRoute<CustomersRoute>(path: CustomersRoute.path)

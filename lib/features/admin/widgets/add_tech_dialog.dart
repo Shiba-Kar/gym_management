@@ -15,7 +15,7 @@ class AddTechDialog extends HookConsumerWidget {
   Widget build(BuildContext context, ref) {
     final formKey = useTextFieldGlobalKey();
     final isLoading = useState(false);
-    final techNotifier = ref.read(techProvider.notifier);
+    final techNotifier = ref.read(techniciansProvider.notifier);
 
     Future<void> onSubmit() async {
       if (formKey.currentState?.saveAndValidate() ?? false) {

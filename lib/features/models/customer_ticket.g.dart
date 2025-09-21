@@ -10,7 +10,6 @@ _CustomerTicket _$CustomerTicketFromJson(Map<String, dynamic> json) =>
     _CustomerTicket(
       id: json[r'$id'] as String,
       ticketNumber: json['ticket_number'] as String,
-      equipmentId: json['equipment_id'] as String?,
       customerId: json['customer_id'] as String,
       assignedTechnicianId: json['assigned_technician_id'] as String?,
       assignedByAdminId: json['assigned_by_admin_id'] as String?,
@@ -30,7 +29,6 @@ Map<String, dynamic> _$CustomerTicketToJson(_CustomerTicket instance) =>
     <String, dynamic>{
       r'$id': instance.id,
       'ticket_number': instance.ticketNumber,
-      'equipment_id': ?instance.equipmentId,
       'customer_id': instance.customerId,
       'assigned_technician_id': ?instance.assignedTechnicianId,
       'assigned_by_admin_id': ?instance.assignedByAdminId,

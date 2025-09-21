@@ -3,7 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../providers/technician_dashboard_provider.dart';
+import '../../models/customer_ticket.dart';
+import '../providers/providers.dart';
 import '../widgets/widgets.dart';
 
 class TechnicianView extends ConsumerWidget {
@@ -11,8 +12,7 @@ class TechnicianView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dashboardAsync = ref.watch(technicianDashboardNotifierProvider);
-
+    final techTickets = ref.watch(technicianTicketsProvider);
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -36,35 +36,32 @@ class TechnicianView extends ConsumerWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
       ),
-      body: dashboardAsync.when(
-        data: (data) => _buildDashboard(context, ref, data),
+      body: techTickets.when(
+        data: (data) => _buildDashboard(context, ref),
         error: (error, stackTrace) => _buildErrorView(context, error),
         loading: () => const Center(child: CircularProgressIndicator()),
       ),
     );
   }
 
-  Widget _buildDashboard(
-    BuildContext context,
-    WidgetRef ref,
-    dynamic dashboardData,
-  ) {
+  Widget _buildDashboard(BuildContext context, WidgetRef ref) {
     return SingleChildScrollView(
       padding: EdgeInsets.all(context.r(16)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildWelcomeSection(context, dashboardData.stats),
+          _buildWelcomeSection(context, ref),
           SizedBox(height: context.r(24)),
-          _buildStatsCard(context, ref, dashboardData.stats),
+          //  _buildStatsCard(context, ref),
           SizedBox(height: context.r(24)),
-          _buildMainContent(context, ref, dashboardData),
+          _buildMainContent(context, ref),
         ],
       ),
     );
   }
 
-  Widget _buildWelcomeSection(BuildContext context, dynamic stats) {
+  Widget _buildWelcomeSection(BuildContext context, WidgetRef ref) {
+    final technician = ref.watch(authProvider);
     return Card(
       child: Padding(
         padding: EdgeInsets.all(context.r(20)),
@@ -74,7 +71,7 @@ class TechnicianView extends ConsumerWidget {
               radius: context.r(30),
               backgroundColor: Theme.of(context).colorScheme.primary,
               child: Icon(
-                Icons.engineering,
+                Icons.person,
                 size: context.r(30),
                 color: Theme.of(context).colorScheme.onPrimary,
               ),
@@ -85,39 +82,13 @@ class TechnicianView extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Welcome back, Technician!',
+                    'Welcome back, ${technician.value?.name}!',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: context.sp(20),
                     ),
                   ),
-                  SizedBox(height: context.r(8)),
-                  Text(
-                    'You have ${stats.openTickets} open tickets and ${stats.inProgressTickets} in progress.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: context.sp(14),
-                    ),
-                  ),
                 ],
-              ),
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.r(12),
-                vertical: context.r(6),
-              ),
-              decoration: BoxDecoration(
-                color: stats.isAvailable ? Colors.green : Colors.red,
-                borderRadius: BorderRadius.circular(context.r(16)),
-              ),
-              child: Text(
-                stats.isAvailable ? 'Available' : 'Busy',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: context.sp(12),
-                  fontWeight: FontWeight.w600,
-                ),
               ),
             ),
           ],
@@ -126,22 +97,18 @@ class TechnicianView extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsCard(BuildContext context, WidgetRef ref, dynamic stats) {
-    return TechnicianStatsCard(
-      stats: stats,
-      onAvailabilityToggle: () {
-        ref
-            .read(technicianDashboardNotifierProvider.notifier)
-            .updateAvailability(!stats.isAvailable);
-      },
-    );
-  }
+  // Widget _buildStatsCard(BuildContext context, WidgetRef ref) {
+  //   return TechnicianStatsCard(
+  //     stats: stats,
+  //     onAvailabilityToggle: () {
+  //       // ref
+  //       //     .read(technicianDashboardNotifierProvider.notifier)
+  //       //     .updateAvailability(!stats.isAvailable);
+  //     },
+  //   );
+  // }
 
-  Widget _buildMainContent(
-    BuildContext context,
-    WidgetRef ref,
-    dynamic dashboardData,
-  ) {
+  Widget _buildMainContent(BuildContext context, WidgetRef ref) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = MediaQuery.of(context).size.width;
@@ -156,27 +123,16 @@ class TechnicianView extends ConsumerWidget {
                 child: Column(
                   children: [
                     AssignedTicketsCard(
-                      tickets: dashboardData.assignedTickets,
-                      onTicketTap: (ticket) =>
-                          _showTicketDetails(context, ref, ticket),
+                      onTicketTap: (t) => _showTicketDetails(context, ref, t),
                     ),
                     SizedBox(height: context.r(24)),
-                    WorkLogsCard(workLogs: dashboardData.recentWorkLogs),
                   ],
                 ),
               ),
               SizedBox(width: context.r(24)),
               Expanded(
                 flex: 1,
-                child: Column(
-                  children: [
-                    PerformanceMetricsCard(
-                      metrics: dashboardData.performanceMetrics,
-                    ),
-                    SizedBox(height: context.r(24)),
-                    _buildQuickActionsCard(context, ref),
-                  ],
-                ),
+                child: Column(children: [SizedBox(height: context.r(24))]),
               ),
             ],
           );
@@ -189,26 +145,15 @@ class TechnicianView extends ConsumerWidget {
                 child: Column(
                   children: [
                     AssignedTicketsCard(
-                      tickets: dashboardData.assignedTickets,
-                      onTicketTap: (ticket) =>
-                          _showTicketDetails(context, ref, ticket),
+                      onTicketTap: (t) => _showTicketDetails(context, ref, t),
                     ),
                     SizedBox(height: context.r(24)),
-                    WorkLogsCard(workLogs: dashboardData.recentWorkLogs),
                   ],
                 ),
               ),
               SizedBox(width: context.r(24)),
               Expanded(
-                child: Column(
-                  children: [
-                    PerformanceMetricsCard(
-                      metrics: dashboardData.performanceMetrics,
-                    ),
-                    SizedBox(height: context.r(24)),
-                    _buildQuickActionsCard(context, ref),
-                  ],
-                ),
+                child: Column(children: [SizedBox(height: context.r(24))]),
               ),
             ],
           );
@@ -217,111 +162,14 @@ class TechnicianView extends ConsumerWidget {
           return Column(
             children: [
               AssignedTicketsCard(
-                tickets: dashboardData.assignedTickets,
-                onTicketTap: (ticket) =>
-                    _showTicketDetails(context, ref, ticket),
+                onTicketTap: (t) => _showTicketDetails(context, ref, t),
               ),
+
               SizedBox(height: context.r(24)),
-              WorkLogsCard(workLogs: dashboardData.recentWorkLogs),
-              SizedBox(height: context.r(24)),
-              PerformanceMetricsCard(metrics: dashboardData.performanceMetrics),
-              SizedBox(height: context.r(24)),
-              _buildQuickActionsCard(context, ref),
             ],
           );
         }
       },
-    );
-  }
-
-  Widget _buildQuickActionsCard(BuildContext context, WidgetRef ref) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(context.r(20)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Quick Actions',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: context.sp(18),
-              ),
-            ),
-            SizedBox(height: context.r(16)),
-            Wrap(
-              spacing: context.r(12),
-              runSpacing: context.r(12),
-              children: [
-                _buildActionButton(
-                  context,
-                  'Add Work Log',
-                  Icons.add_task,
-                  Colors.blue,
-                  () => _showAddWorkLogDialog(context, ref),
-                ),
-                _buildActionButton(
-                  context,
-                  'Check In',
-                  Icons.login,
-                  Colors.green,
-                  () => _showCheckInDialog(context, ref),
-                ),
-                _buildActionButton(
-                  context,
-                  'Check Out',
-                  Icons.logout,
-                  Colors.orange,
-                  () => _showCheckOutDialog(context, ref),
-                ),
-                _buildActionButton(
-                  context,
-                  'Update Status',
-                  Icons.update,
-                  Colors.purple,
-                  () => _showUpdateStatusDialog(context, ref),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildActionButton(
-    BuildContext context,
-    String label,
-    IconData icon,
-    Color color,
-    VoidCallback onPressed,
-  ) {
-    return InkWell(
-      onTap: onPressed,
-      borderRadius: BorderRadius.circular(context.r(8)),
-      child: Container(
-        padding: EdgeInsets.all(context.r(16)),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(context.r(8)),
-          border: Border.all(color: color, width: 1),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, size: context.r(24), color: color),
-            SizedBox(height: context.r(8)),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -378,7 +226,11 @@ class TechnicianView extends ConsumerWidget {
     );
   }
 
-  void _showTicketDetails(BuildContext context, WidgetRef ref, dynamic ticket) {
+  void _showTicketDetails(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerTicket ticket,
+  ) {
     // Show ticket details dialog or navigate to ticket detail page
     showDialog(
       context: context,
@@ -388,86 +240,12 @@ class TechnicianView extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Title: ${ticket.title}'),
-            Text('Customer: ${ticket.customerName}'),
+            Text('Title: ${ticket.issueDescription}'),
+            Text('Customer: ${ticket.profile?.name}'),
             Text('Location: ${ticket.location}'),
             Text('Status: ${ticket.status}'),
             Text('Priority: ${ticket.priority}'),
-            if (ticket.issueDescription != null)
-              Text('Issue: ${ticket.issueDescription}'),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showAddWorkLogDialog(BuildContext context, WidgetRef ref) {
-    // Show add work log dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add Work Log'),
-        content: const Text('Work log functionality will be implemented here.'),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCheckInDialog(BuildContext context, WidgetRef ref) {
-    // Show check-in dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Check In'),
-        content: const Text('Check-in functionality will be implemented here.'),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showCheckOutDialog(BuildContext context, WidgetRef ref) {
-    // Show check-out dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Check Out'),
-        content: const Text(
-          'Check-out functionality will be implemented here.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showUpdateStatusDialog(BuildContext context, WidgetRef ref) {
-    // Show update status dialog
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Update Status'),
-        content: const Text(
-          'Status update functionality will be implemented here.',
         ),
         actions: [
           TextButton(

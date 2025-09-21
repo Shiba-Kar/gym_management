@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+import 'package:gym_management/router/routes.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import '../models/technician_dashboard_data.dart';
+import '../providers/providers.dart';
+import '../../models/models.dart';
 
 class TechnicianStatsCard extends StatelessWidget {
   final TechnicianStats stats;
@@ -115,11 +120,7 @@ class TechnicianStatsCard extends StatelessWidget {
   ) {
     return Column(
       children: [
-        Icon(
-          icon,
-          size: context.r(24),
-          color: color,
-        ),
+        Icon(icon, size: context.r(24), color: color),
         SizedBox(height: context.r(8)),
         Text(
           value,
@@ -175,18 +176,15 @@ class TechnicianStatsCard extends StatelessWidget {
   }
 }
 
-class AssignedTicketsCard extends StatelessWidget {
-  final List<AssignedTicket> tickets;
-  final Function(AssignedTicket)? onTicketTap;
+class AssignedTicketsCard extends ConsumerWidget {
+  final Function(CustomerTicket)? onTicketTap;
 
-  const AssignedTicketsCard({
-    super.key,
-    required this.tickets,
-    this.onTicketTap,
-  });
+  const AssignedTicketsCard({super.key, this.onTicketTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ticketsAsync = ref.watch(technicianTicketsProvider);
+
     return Card(
       child: Padding(
         padding: EdgeInsets.all(context.r(20)),
@@ -203,59 +201,112 @@ class AssignedTicketsCard extends StatelessWidget {
                     fontSize: context.sp(18),
                   ),
                 ),
-                Text(
-                  '${tickets.length} total',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    fontSize: context.sp(14),
-                  ),
+                ticketsAsync.when(
+                  data: (tickets) {
+                    return Row(
+                      children: [
+                        Text(
+                          '${tickets.length} total',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                                fontSize: context.sp(14),
+                              ),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              context.push(TechnicianTicketsRoute().location),
+                          child: Text('View All'),
+                        ),
+                      ],
+                    );
+                  },
+                  loading: () => const SizedBox.shrink(),
+                  error: (_, __) => const SizedBox.shrink(),
                 ),
               ],
             ),
             SizedBox(height: context.r(16)),
-            if (tickets.isEmpty)
-              Center(
+            ticketsAsync.when(
+              data: (tickets) {
+                if (tickets.isEmpty) {
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(context.r(32)),
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.assignment_outlined,
+                            size: context.r(48),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
+                          SizedBox(height: context.r(16)),
+                          Text(
+                            'No tickets assigned',
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: tickets.length,
+                  separatorBuilder: (context, index) =>
+                      Divider(height: context.r(16), thickness: 1),
+                  itemBuilder: (context, index) {
+                    final ticket = tickets[index];
+                    return _buildTicketItem(context, ticket);
+                  },
+                );
+              },
+              loading: () => const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(32),
+                  child: CircularProgressIndicator(),
+                ),
+              ),
+              error: (error, stackTrace) => Center(
                 child: Padding(
                   padding: EdgeInsets.all(context.r(32)),
                   child: Column(
                     children: [
                       Icon(
-                        Icons.assignment_outlined,
+                        Icons.error_outline,
                         size: context.r(48),
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: Colors.red,
                       ),
                       SizedBox(height: context.r(16)),
                       Text(
-                        'No tickets assigned',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
+                        'Error loading tickets',
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyLarge?.copyWith(color: Colors.red),
                       ),
                     ],
                   ),
                 ),
-              )
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: tickets.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: context.r(16),
-                  thickness: 1,
-                ),
-                itemBuilder: (context, index) {
-                  final ticket = tickets[index];
-                  return _buildTicketItem(context, ticket);
-                },
               ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTicketItem(BuildContext context, AssignedTicket ticket) {
+  Widget _buildTicketItem(BuildContext context, CustomerTicket ticket) {
     return InkWell(
       onTap: () => onTicketTap?.call(ticket),
       borderRadius: BorderRadius.circular(context.r(8)),
@@ -269,11 +320,13 @@ class AssignedTicketsCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    ticket.title,
+                    ticket.issueDescription,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                       fontSize: context.sp(16),
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 _buildStatusChip(context, ticket.status),
@@ -304,10 +357,10 @@ class AssignedTicketsCard extends StatelessWidget {
                 SizedBox(width: context.r(4)),
                 Expanded(
                   child: Text(
-                    ticket.customerName,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: context.sp(14),
-                    ),
+                    ticket.profile?.name ?? 'Unknown Customer',
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: context.sp(14)),
                   ),
                 ),
               ],
@@ -324,9 +377,9 @@ class AssignedTicketsCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     ticket.location,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: context.sp(14),
-                    ),
+                    style: Theme.of(
+                      context,
+                    ).textTheme.bodyMedium?.copyWith(fontSize: context.sp(14)),
                   ),
                 ),
               ],
@@ -336,7 +389,9 @@ class AssignedTicketsCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Scheduled: ${_formatDate(ticket.scheduledDate)}',
+                  ticket.scheduledDate != null
+                      ? 'Scheduled: ${_formatDate(ticket.scheduledDate!)}'
+                      : 'No schedule',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: context.sp(12),
@@ -357,30 +412,35 @@ class AssignedTicketsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusChip(BuildContext context, String status) {
+  Widget _buildStatusChip(BuildContext context, TicketStatus status) {
     Color color;
     String label;
-    
+
     switch (status) {
-      case 'open':
+      case TicketStatus.open:
         color = Colors.orange;
         label = 'Open';
         break;
-      case 'assigned':
+      case TicketStatus.assigned:
         color = Colors.blue;
         label = 'Assigned';
         break;
-      case 'in_progress':
+      case TicketStatus.in_progress:
         color = Colors.purple;
         label = 'In Progress';
         break;
-      case 'completed':
+      case TicketStatus.completed:
         color = Colors.green;
         label = 'Completed';
         break;
-      default:
+      case TicketStatus.cancelled:
+        color = Colors.red;
+        label = 'Cancelled';
+        break;
+      case TicketStatus.on_hold:
         color = Colors.grey;
-        label = status;
+        label = 'On Hold';
+        break;
     }
 
     return Container(
@@ -404,39 +464,37 @@ class AssignedTicketsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildPriorityBadge(BuildContext context, String priority) {
+  Widget _buildPriorityBadge(BuildContext context, TicketPriority priority) {
     Color color;
     String label;
-    
+
     switch (priority) {
-      case 'low':
+      case TicketPriority.low:
         color = Colors.green;
         label = 'L';
         break;
-      case 'medium':
+      case TicketPriority.medium:
         color = Colors.orange;
         label = 'M';
         break;
-      case 'high':
+      case TicketPriority.high:
         color = Colors.red;
         label = 'H';
         break;
-      case 'urgent':
+      case TicketPriority.urgent:
         color = Colors.purple;
         label = 'U';
         break;
-      default:
-        color = Colors.grey;
-        label = priority[0].toUpperCase();
+      case TicketPriority.critical:
+        color = Colors.red.shade800;
+        label = 'C';
+        break;
     }
 
     return Container(
       width: context.r(20),
       height: context.r(20),
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
       child: Center(
         child: Text(
           label,
@@ -452,293 +510,5 @@ class AssignedTicketsCard extends StatelessWidget {
 
   String _formatDate(DateTime date) {
     return '${date.day}/${date.month}/${date.year}';
-  }
-}
-
-class WorkLogsCard extends StatelessWidget {
-  final List<WorkLog> workLogs;
-
-  const WorkLogsCard({
-    super.key,
-    required this.workLogs,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(context.r(20)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Recent Work Logs',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: context.sp(18),
-              ),
-            ),
-            SizedBox(height: context.r(16)),
-            if (workLogs.isEmpty)
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.all(context.r(32)),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.work_outline,
-                        size: context.r(48),
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      SizedBox(height: context.r(16)),
-                      Text(
-                        'No work logs yet',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: workLogs.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: context.r(12),
-                  thickness: 1,
-                ),
-                itemBuilder: (context, index) {
-                  final workLog = workLogs[index];
-                  return _buildWorkLogItem(context, workLog);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildWorkLogItem(BuildContext context, WorkLog workLog) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: context.r(8),
-          height: context.r(8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            shape: BoxShape.circle,
-          ),
-        ),
-        SizedBox(width: context.r(12)),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    _formatAction(workLog.action),
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      fontSize: context.sp(14),
-                    ),
-                  ),
-                  Text(
-                    timeago.format(workLog.timestamp),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontSize: context.sp(11),
-                    ),
-                  ),
-                ],
-              ),
-              if (workLog.notes.isNotEmpty) ...[
-                SizedBox(height: context.r(4)),
-                Text(
-                  workLog.notes,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: context.sp(13),
-                  ),
-                ),
-              ],
-              if (workLog.location != null) ...[
-                SizedBox(height: context.r(4)),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on,
-                      size: context.r(12),
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                    SizedBox(width: context.r(4)),
-                    Expanded(
-                      child: Text(
-                        workLog.location!,
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: context.sp(11),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  String _formatAction(String action) {
-    switch (action) {
-      case 'check_in':
-        return 'Checked In';
-      case 'check_out':
-        return 'Checked Out';
-      case 'start_work':
-        return 'Started Work';
-      case 'pause_work':
-        return 'Paused Work';
-      case 'resume_work':
-        return 'Resumed Work';
-      case 'complete_work':
-        return 'Completed Work';
-      case 'add_note':
-        return 'Added Note';
-      default:
-        return action.replaceAll('_', ' ').toUpperCase();
-    }
-  }
-}
-
-class PerformanceMetricsCard extends StatelessWidget {
-  final List<PerformanceMetric> metrics;
-
-  const PerformanceMetricsCard({
-    super.key,
-    required this.metrics,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: EdgeInsets.all(context.r(20)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Performance Metrics',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                fontSize: context.sp(18),
-              ),
-            ),
-            SizedBox(height: context.r(16)),
-            if (metrics.isEmpty)
-              Center(
-                child: Padding(
-                  padding: EdgeInsets.all(context.r(32)),
-                  child: Column(
-                    children: [
-                      Icon(
-                        Icons.analytics_outlined,
-                        size: context.r(48),
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      SizedBox(height: context.r(16)),
-                      Text(
-                        'No metrics available',
-                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            else
-              ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: metrics.length,
-                separatorBuilder: (context, index) => Divider(
-                  height: context.r(16),
-                  thickness: 1,
-                ),
-                itemBuilder: (context, index) {
-                  final metric = metrics[index];
-                  return _buildMetricItem(context, metric);
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMetricItem(BuildContext context, PerformanceMetric metric) {
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            metric.metricName,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-              fontSize: context.sp(14),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 1,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Text(
-                '${metric.value} ${metric.unit}',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: context.sp(16),
-                ),
-              ),
-              SizedBox(width: context.r(8)),
-              _buildTrendIcon(metric.trend),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTrendIcon(String trend) {
-    IconData icon;
-    Color color;
-    
-    switch (trend) {
-      case 'up':
-        icon = Icons.trending_up;
-        color = Colors.green;
-        break;
-      case 'down':
-        icon = Icons.trending_down;
-        color = Colors.red;
-        break;
-      default:
-        icon = Icons.trending_flat;
-        color = Colors.grey;
-    }
-
-    return Icon(
-      icon,
-      size: 16,
-      color: color,
-    );
   }
 }

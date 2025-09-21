@@ -1,37 +1,38 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'tec_providers.dart';
+part of 'technicians_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
 // **************************************************************************
 
-@ProviderFor(Tech)
-const techProvider = TechProvider._();
+@ProviderFor(Technicians)
+const techniciansProvider = TechniciansProvider._();
 
-final class TechProvider extends $AsyncNotifierProvider<Tech, List<Profile>> {
-  const TechProvider._()
+final class TechniciansProvider
+    extends $AsyncNotifierProvider<Technicians, List<Profile>> {
+  const TechniciansProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'techProvider',
+        name: r'techniciansProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$techHash();
+  String debugGetCreateSourceHash() => _$techniciansHash();
 
   @$internal
   @override
-  Tech create() => Tech();
+  Technicians create() => Technicians();
 }
 
-String _$techHash() => r'91394a96fe1871af37b30f3bfe6fdfa5c8f4b6fc';
+String _$techniciansHash() => r'12ae1e17e2c9b865bbaaac97058f877cda582157';
 
-abstract class _$Tech extends $AsyncNotifier<List<Profile>> {
+abstract class _$Technicians extends $AsyncNotifier<List<Profile>> {
   FutureOr<List<Profile>> build();
   @$mustCallSuper
   @override
