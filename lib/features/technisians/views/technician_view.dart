@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import '../../auth/models/profile.dart';
 import '../../auth/providers/auth_provider.dart';
 import '../../models/customer_ticket.dart';
 import '../providers/providers.dart';
@@ -51,8 +52,7 @@ class TechnicianView extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildWelcomeSection(context, ref),
-          SizedBox(height: context.r(24)),
-          //  _buildStatsCard(context, ref),
+
           SizedBox(height: context.r(24)),
           _buildMainContent(context, ref),
         ],
@@ -62,6 +62,8 @@ class TechnicianView extends ConsumerWidget {
 
   Widget _buildWelcomeSection(BuildContext context, WidgetRef ref) {
     final technician = ref.watch(authProvider);
+    final technicianP = ref.read(authProvider.notifier);
+    final isOnline = technician.value?.profile?.status == UserStatus.AVAILABLE;
     return Card(
       child: Padding(
         padding: EdgeInsets.all(context.r(20)),
@@ -88,25 +90,45 @@ class TechnicianView extends ConsumerWidget {
                       fontSize: context.sp(20),
                     ),
                   ),
+                  SizedBox(height: context.r(8)),
+                  Row(
+                    children: [
+                      Icon(
+                        isOnline ? Icons.circle : Icons.circle_outlined,
+                        size: context.r(12),
+                        color: isOnline
+                            ? Colors.green
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                      SizedBox(width: context.r(6)),
+                      Text(
+                        isOnline ? 'Online' : 'Offline',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: isOnline
+                              ? Colors.green
+                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: context.sp(14),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
+            ),
+            OnlineStatusSlideButton(
+              isOnline: isOnline,
+              onChanged: (v) {
+                technicianP.updateUserStatus(
+                  v ? UserStatus.AVAILABLE : UserStatus.OFFLINE,
+                );
+              },
             ),
           ],
         ),
       ),
     );
   }
-
-  // Widget _buildStatsCard(BuildContext context, WidgetRef ref) {
-  //   return TechnicianStatsCard(
-  //     stats: stats,
-  //     onAvailabilityToggle: () {
-  //       // ref
-  //       //     .read(technicianDashboardNotifierProvider.notifier)
-  //       //     .updateAvailability(!stats.isAvailable);
-  //     },
-  //   );
-  // }
 
   Widget _buildMainContent(BuildContext context, WidgetRef ref) {
     return LayoutBuilder(

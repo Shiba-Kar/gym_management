@@ -102,7 +102,7 @@ class TechnicianSection extends HookConsumerWidget {
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: technician.status == UserStatus.active
+            backgroundColor: technician.status == UserStatus.AVAILABLE
                 ? Colors.green
                 : Theme.of(context).colorScheme.onSurfaceVariant,
             child: Icon(Icons.person, color: Colors.white, size: 20),
@@ -125,7 +125,7 @@ class TechnicianSection extends HookConsumerWidget {
                       width: 8,
                       height: 8,
                       decoration: BoxDecoration(
-                        color: technician.status == UserStatus.active
+                        color: technician.status == UserStatus.AVAILABLE
                             ? Colors.green
                             : Colors.grey,
                         shape: BoxShape.circle,
@@ -133,11 +133,11 @@ class TechnicianSection extends HookConsumerWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      technician.status == UserStatus.active
+                      technician.status == UserStatus.AVAILABLE
                           ? 'Online'
                           : 'Offline',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: technician.status == UserStatus.active
+                        color: technician.status == UserStatus.AVAILABLE
                             ? Colors.green
                             : Colors.grey,
                         fontWeight: FontWeight.w500,

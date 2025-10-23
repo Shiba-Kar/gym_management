@@ -6,5 +6,5 @@ part 'appwrite_database_provider.g.dart';
 @riverpod
 class AppwriteDatabase extends _$AppwriteDatabase {
   @override
-  Databases build() => Databases(ref.read(appwriteClientProvider));
+  TablesDB build() => TablesDB(ref.read(appwriteClientProvider));
 }

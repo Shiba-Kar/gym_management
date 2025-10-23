@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:dart_appwrite/dart_appwrite.dart';
 
 // This Appwrite function will be triggered whenever a user is deleted
-Future<dynamic> main(final context) async {
+Future<dynamic> main(dynamic context) async {
   // Initialize Appwrite client with admin privileges
   final client = Client()
       .setEndpoint(Platform.environment['APPWRITE_FUNCTION_API_ENDPOINT'] ?? '')
       .setProject(Platform.environment['APPWRITE_FUNCTION_PROJECT_ID'] ?? '')
       .setKey(context.req.headers['x-appwrite-key'] ?? '');
 
-  final databases = Databases(client);
+  final tables = TablesDB(client);
 
   try {
     // Get the user ID from the trigger event
@@ -21,7 +21,7 @@ Future<dynamic> main(final context) async {
       context.error('No user ID provided in the deletion event');
       return context.res.json({
         'success': false,
-        'error': 'No user ID provided in the deletion event'
+        'error': 'No user ID provided in the deletion event',
       });
     }
 
@@ -29,23 +29,24 @@ Future<dynamic> main(final context) async {
 
     // 1. Delete user profile
     try {
-      final profileDocs = await databases.listDocuments(
+      final profileDocs = await tables.listRows(
         databaseId: '689e339500081bcd7a32',
-        collectionId: 'profile',
+        tableId: 'profile',
         queries: [Query.equal('user_id', userId)],
       );
       context.log('profileDocs: $profileDocs');
       if (profileDocs.total > 0) {
-        for (final profile in profileDocs.documents) {
-          await databases.deleteDocument(
+        for (final profile in profileDocs.rows) {
+          await tables.deleteRow(
             databaseId: '689e339500081bcd7a32',
-            collectionId: 'profile',
-            documentId: profile.$id,
+            tableId: 'profile',
+            rowId: profile.$id,
           );
         }
 
         context.log(
-            'Deleted ${profileDocs.total} profile documents for user: $userId');
+          'Deleted ${profileDocs.total} profile documents for user: $userId',
+        );
       } else {
         context.log('No profile found for user: $userId');
       }

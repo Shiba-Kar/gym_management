@@ -14,13 +14,13 @@ enum UserRole {
 
 enum UserStatus {
   @JsonValue('AVAILABLE')
-  active,
+  AVAILABLE,
   @JsonValue('BUSY')
-  inactive,
+  BUSY,
   @JsonValue('DEACTIVATED')
-  suspended,
+  DEACTIVATED,
   @JsonValue('OFFLINE')
-  pending,
+  OFFLINE,
 }
 
 @freezed

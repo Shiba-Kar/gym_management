@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gym_management/features/admin/providers/providers.dart';
 import '../../auth/providers/auth_provider.dart';
-import '../models/admin_dashboard_data.dart';
-import '../providers/admin_dashboard_provider.dart';
+import '../models/admin_stats.dart';
 import '../widgets/stat_card.dart';
 import '../widgets/recent_tickets_section.dart';
 import '../widgets/technisian_section.dart';
@@ -14,7 +14,7 @@ class AdminView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final adminDashboard = ref.watch(adminDashboardNotifierProvider);
+    final adminStats = ref.watch(adminStatsPProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -35,19 +35,19 @@ class AdminView extends ConsumerWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
       ),
-      body: adminDashboard.when(
+      body: adminStats.when(
         data: (data) => _buildDashboard(context, data),
         error: (error, stackTrace) => _buildError(
           context,
           error,
-          () => ref.invalidate(adminDashboardNotifierProvider),
+          () => ref.invalidate(adminStatsPProvider),
         ),
         loading: () => _buildLoading(context),
       ),
     );
   }
 
-  Widget _buildDashboard(BuildContext context, AdminDashboardData data) {
+  Widget _buildDashboard(BuildContext context, AdminStats data) {
     return SingleChildScrollView(
       padding: EdgeInsets.all(context.r(16)),
       child: Column(
@@ -55,7 +55,7 @@ class AdminView extends ConsumerWidget {
         children: [
           _buildWelcomeSection(context),
           SizedBox(height: context.r(24)),
-          _buildStatsGrid(context, data.stats),
+          _buildStatsGrid(context, data),
           SizedBox(height: context.r(24)),
           _buildMainContent(context, data),
         ],
@@ -107,7 +107,7 @@ class AdminView extends ConsumerWidget {
     );
   }
 
-  Widget _buildStatsGrid(BuildContext context, DashboardStats stats) {
+  Widget _buildStatsGrid(BuildContext context, AdminStats stats) {
     return GridView.count(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
@@ -148,7 +148,7 @@ class AdminView extends ConsumerWidget {
     );
   }
 
-  Widget _buildMainContent(BuildContext context, AdminDashboardData data) {
+  Widget _buildMainContent(BuildContext context, AdminStats data) {
     return Column(
       children: [
         const RecentTicketsSection(),

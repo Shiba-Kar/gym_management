@@ -6,6 +6,8 @@ part of 'technician_tickets_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 /// Technician tickets provider for managing tickets assigned to the current technician
 ///
 /// This provider handles:
@@ -13,6 +15,7 @@ part of 'technician_tickets_provider.dart';
 /// - Real-time updates for assigned tickets
 /// - Ticket status management
 /// - Profile fetching for customers and technicians
+
 @ProviderFor(TechnicianTickets)
 const technicianTicketsProvider = TechnicianTicketsProvider._();
 
@@ -51,7 +54,15 @@ final class TechnicianTicketsProvider
   TechnicianTickets create() => TechnicianTickets();
 }
 
-String _$technicianTicketsHash() => r'fce80493fc5496963fd417c5270c7cf2a74bb79c';
+String _$technicianTicketsHash() => r'd27a8439b2c97eff29bab6935a6f2f806f5e5d7b';
+
+/// Technician tickets provider for managing tickets assigned to the current technician
+///
+/// This provider handles:
+/// - Listing all tickets assigned to the current technician
+/// - Real-time updates for assigned tickets
+/// - Ticket status management
+/// - Profile fetching for customers and technicians
 
 abstract class _$TechnicianTickets
     extends $AsyncNotifier<List<CustomerTicket>> {
@@ -77,6 +88,3 @@ abstract class _$TechnicianTickets
     element.handleValue(ref, created);
   }
 }
-
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

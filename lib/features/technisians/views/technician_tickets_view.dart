@@ -432,7 +432,7 @@ class TechnicianTicketsView extends HookWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<TicketStatus?>(
-              value: selectedStatus.value,
+              initialValue: selectedStatus.value,
               decoration: const InputDecoration(labelText: 'Status'),
               items: [
                 const DropdownMenuItem(
@@ -452,7 +452,7 @@ class TechnicianTicketsView extends HookWidget {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<TicketPriority?>(
-              value: selectedPriority.value,
+              initialValue: selectedPriority.value,
               decoration: const InputDecoration(labelText: 'Priority'),
               items: [
                 const DropdownMenuItem(

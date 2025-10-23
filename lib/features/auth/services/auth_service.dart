@@ -10,7 +10,7 @@ import '../models/models.dart';
 
 class AuthService {
   final Account account;
-  final Databases databases;
+  final TablesDB databases;
   final Functions functions;
   final Storage storage;
   // late final Box<AppUser> authBox;
@@ -63,13 +63,13 @@ class AuthService {
   Future<Profile?> getProfile() async {
     try {
       final user = await account.get();
-      final docs = await databases.listDocuments(
+      final docs = await databases.listRows(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
+        tableId: AppwriteConfig.profileCollectionId,
         queries: [Query.equal('user_id', user.$id)],
       );
       if (docs.total != 1) return null;
-      return Profile.fromJson(docs.documents.first.data);
+      return Profile.fromJson(docs.rows.first.data);
     } on AppwriteException catch (e) {
       Utils.debLog(e.message);
       Utils.toast(e.message ?? "");
@@ -125,10 +125,10 @@ class AuthService {
 
   Future<bool> registerCustomer(CustomerRegisterBody reg) async {
     try {
-      await databases.createDocument(
+      await databases.createRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
-        documentId: ID.unique(),
+        tableId: AppwriteConfig.profileCollectionId,
+        rowId: ID.unique(),
         data: reg.toJson(),
       );
 
@@ -142,17 +142,17 @@ class AuthService {
 
   Future<bool> updateProfile(CustomerRegisterBody updateProfileData) async {
     try {
-      final docs = await databases.listDocuments(
+      final docs = await databases.listRows(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
+        tableId: AppwriteConfig.profileCollectionId,
         queries: [Query.equal('user_id', updateProfileData.userId)],
       );
       if (docs.total != 1) return false;
 
-      await databases.updateDocument(
+      await databases.updateRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
-        documentId: docs.documents.first.$id,
+        tableId: AppwriteConfig.profileCollectionId,
+        rowId: docs.rows.first.$id,
         data: updateProfileData.toJson(),
       );
 
@@ -166,17 +166,17 @@ class AuthService {
 
   Future<bool> updateTechnician(TechnicianRegistrationBody reg) async {
     try {
-      final docs = await databases.listDocuments(
+      final docs = await databases.listRows(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
+        tableId: AppwriteConfig.profileCollectionId,
         queries: [Query.equal('user_id', reg.userId)],
       );
       if (docs.total != 1) return false;
 
-      await databases.updateDocument(
+      await databases.updateRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.profileCollectionId,
-        documentId: docs.documents.first.$id,
+        tableId: AppwriteConfig.profileCollectionId,
+        rowId: docs.rows.first.$id,
         data: reg.toJson(),
       );
 
@@ -184,6 +184,39 @@ class AuthService {
     } on AppwriteException catch (e) {
       Utils.debLog(e);
       Utils.toast(e.message ?? "Registration failed");
+      return false;
+    }
+  }
+
+  /// Update user status in the profile
+  Future<bool> updateUserStatus(String userId, UserStatus newStatus) async {
+    try {
+      final docs = await databases.listRows(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.profileCollectionId,
+        queries: [Query.equal('user_id', userId)],
+      );
+
+      if (docs.total != 1) {
+        Utils.debLog("Profile not found for user: $userId");
+        return false;
+      }
+
+      await databases.updateRow(
+        databaseId: AppwriteConfig.databaseId,
+        tableId: AppwriteConfig.profileCollectionId,
+        rowId: docs.rows.first.$id,
+        data: {
+          'status': newStatus.name,
+          '\$updatedAt': DateTime.now().toIso8601String(),
+        },
+      );
+
+      Utils.debLog("User status updated to: ${newStatus.name}");
+      return true;
+    } on AppwriteException catch (e) {
+      Utils.debLog("Error updating user status: ${e.message}");
+      Utils.toast(e.message ?? "Failed to update status");
       return false;
     }
   }

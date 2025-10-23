@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dart_appwrite/dart_appwrite.dart';
 
 // This Appwrite function will be executed every time your function is triggered
-Future<dynamic> main(final context) async {
+Future<dynamic> main(dynamic context) async {
   // You can use the Appwrite SDK to interact with other services
   // For this example, we're using the Users service
   final client = Client()
@@ -17,14 +17,10 @@ Future<dynamic> main(final context) async {
     final userId = context.req.bodyJson['user_id'];
     final phone = context.req.bodyJson['phone'];
     await users.updatePhone(userId: userId, number: "+91$phone");
-    return context.res.json({
-      'message': 'Phone number updated successfully',
-    });
+    return context.res.json({'message': 'Phone number updated successfully'});
   } catch (e) {
     context.error('Could not update phone number: $e');
   }
   context.log('Phone number updated successfully');
-  return context.res.json({
-    'message': 'Phone number updated successfully',
-  });
+  return context.res.json({'message': 'Phone number updated successfully'});
 }

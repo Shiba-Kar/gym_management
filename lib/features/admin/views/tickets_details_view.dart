@@ -249,20 +249,90 @@ class TicketsDetailsView extends HookConsumerWidget {
                 const SizedBox(height: 8),
                 techniciansAsync.when(
                   data: (technicians) {
-                    return FormBuilderDropdown<String>(
-                      name: 'assigned_technician',
-                      initialValue: ticket.assignedTechnicianId,
-                      decoration: const InputDecoration(
-                        labelText: 'Assigned Technician',
-                        border: OutlineInputBorder(),
+                    final assignedTech = technicians.firstWhere(
+                      (tech) => tech.id == ticket.assignedTechnicianId,
+                      orElse: () => Profile(
+                        id: ticket.assignedTechnicianId!,
+                        name: 'Unknown Technician',
+                        email: 'Unknown Email',
+                        phone: null,
+                        role: UserRole.technician,
+                        status: UserStatus.OFFLINE,
                       ),
-                      enabled: true, // Editable
-                      items: technicians.map((tech) {
-                        return DropdownMenuItem(
-                          value: tech.id,
-                          child: Text('${tech.name} (${tech.email})'),
-                        );
-                      }).toList(),
+                    );
+
+                    return Card(
+                      elevation: 2,
+                      shadowColor: Colors.blue.shade100,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.engineering_rounded,
+                                color: Colors.blue.shade700,
+                                size: 20,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    assignedTech.name,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    assignedTech.email,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: Colors.red.shade200,
+                                  width: 1,
+                                ),
+                              ),
+                              child: IconButton(
+                                onPressed: () =>
+                                    _showRemoveTechnicianDialog(context, ref),
+                                icon: Icon(
+                                  Icons.person_remove_rounded,
+                                  color: Colors.red.shade700,
+                                  size: 20,
+                                ),
+                                tooltip: 'Remove Technician',
+                                style: IconButton.styleFrom(
+                                  padding: const EdgeInsets.all(8),
+                                  minimumSize: const Size(40, 40),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     );
                   },
                   loading: () => const CircularProgressIndicator(),
@@ -543,7 +613,7 @@ class TicketsDetailsView extends HookConsumerWidget {
               onTap: () async {
                 Navigator.of(context).pop();
                 final success = await ref
-                    .read(adminTicketsNotifierProvider.notifier)
+                    .read(adminTicketsProvider.notifier)
                     .updateTicketStatus(ticket.id, status);
                 if (success && context.mounted) {
                   Utils.toast('Ticket status updated successfully');
@@ -576,10 +646,9 @@ class TicketsDetailsView extends HookConsumerWidget {
                 onTap: () async {
                   Navigator.of(context).pop();
                   final success = await ref
-                      .read(adminTicketsNotifierProvider.notifier)
+                      .read(adminTicketsProvider.notifier)
                       .assignTicketToTechnician(
-                        ticket.id,
-                        tech.id,
+                        ticket.copyWith(assignedTechnicianId: tech.id),
                         ref.read(authProvider).value?.$id ?? '',
                       );
                   if (success && context.mounted) {
@@ -613,7 +682,7 @@ class TicketsDetailsView extends HookConsumerWidget {
             onPressed: () async {
               Navigator.of(context).pop();
               final success = await ref
-                  .read(adminTicketsNotifierProvider.notifier)
+                  .read(adminTicketsProvider.notifier)
                   .deleteTicket(ticket.id);
               if (success && context.mounted) {
                 Utils.toast('Ticket deleted successfully');
@@ -621,6 +690,38 @@ class TicketsDetailsView extends HookConsumerWidget {
               }
             },
             child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showRemoveTechnicianDialog(BuildContext context, WidgetRef ref) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Technician'),
+        content: const Text(
+          'Are you sure you want to remove the assigned technician from this ticket?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.of(context).pop();
+              final success = await ref
+                  .read(adminTicketsProvider.notifier)
+                  .unassignTicket(ticket.id);
+              if (success && context.mounted) {
+                Utils.toast('Technician removed successfully');
+              } else if (context.mounted) {
+                Utils.toast('Failed to remove technician');
+              }
+            },
+            child: const Text('Remove'),
           ),
         ],
       ),
@@ -648,7 +749,7 @@ class TicketsDetailsView extends HookConsumerWidget {
     try {
       // Update ticket with form data
       final success = await ref
-          .read(adminTicketsNotifierProvider.notifier)
+          .read(adminTicketsProvider.notifier)
           .updateTicketDetails(
             ticket.id,
             priority: formData['priority'] as TicketPriority?,

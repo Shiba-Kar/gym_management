@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dart_appwrite/dart_appwrite.dart';
 
 // This Appwrite function will be executed when a service ticket is deleted
-Future<dynamic> main(final context) async {
+Future<dynamic> main(dynamic context) async {
   // Initialize Appwrite client
   final client = Client()
       .setEndpoint(Platform.environment['APPWRITE_FUNCTION_API_ENDPOINT'] ?? '')
@@ -25,7 +25,7 @@ Future<dynamic> main(final context) async {
       context.error('No ticket ID provided in the deletion event');
       return context.res.json({
         'success': false,
-        'error': 'No ticket ID provided in the deletion event'
+        'error': 'No ticket ID provided in the deletion event',
       });
     }
 
@@ -42,10 +42,7 @@ Future<dynamic> main(final context) async {
     for (final fileId in mediaFileIds) {
       try {
         // Delete from storage
-        await storage.deleteFile(
-          bucketId: mediaBucketId,
-          fileId: fileId,
-        );
+        await storage.deleteFile(bucketId: mediaBucketId, fileId: fileId);
 
         deletedCount++;
         context.log('Deleted file from storage: $fileId');
@@ -56,7 +53,8 @@ Future<dynamic> main(final context) async {
     }
 
     context.log(
-        'Successfully deleted $deletedCount out of ${mediaFileIds.length} media files');
+      'Successfully deleted $deletedCount out of ${mediaFileIds.length} media files',
+    );
 
     return context.res.json({
       'success': true,
@@ -66,9 +64,6 @@ Future<dynamic> main(final context) async {
     });
   } catch (e) {
     context.error('Error processing ticket deletion: $e');
-    return context.res.json({
-      'success': false,
-      'error': e.toString(),
-    });
+    return context.res.json({'success': false, 'error': e.toString()});
   }
 }

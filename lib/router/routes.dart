@@ -10,7 +10,7 @@ import '../features/technisians/views/views.dart';
 part 'routes.g.dart';
 
 @TypedGoRoute<LoginRoute>(path: LoginRoute.path)
-class LoginRoute extends GoRouteData with _$LoginRoute {
+class LoginRoute extends GoRouteData with $LoginRoute {
   const LoginRoute();
   static const path = '/login';
 
@@ -19,7 +19,7 @@ class LoginRoute extends GoRouteData with _$LoginRoute {
 }
 
 @TypedGoRoute<RegisterRoute>(path: RegisterRoute.path)
-class RegisterRoute extends GoRouteData with _$RegisterRoute {
+class RegisterRoute extends GoRouteData with $RegisterRoute {
   const RegisterRoute();
   static const path = '/register';
 
@@ -29,7 +29,7 @@ class RegisterRoute extends GoRouteData with _$RegisterRoute {
 }
 
 @TypedGoRoute<ProfileRoute>(path: ProfileRoute.path)
-class ProfileRoute extends GoRouteData with _$ProfileRoute {
+class ProfileRoute extends GoRouteData with $ProfileRoute {
   const ProfileRoute();
   static const path = '/profile';
 
@@ -40,7 +40,7 @@ class ProfileRoute extends GoRouteData with _$ProfileRoute {
 
 ////////////////////////////////////////////////////
 @TypedGoRoute<TechnicianRoute>(path: TechnicianRoute.path)
-class TechnicianRoute extends GoRouteData with _$TechnicianRoute {
+class TechnicianRoute extends GoRouteData with $TechnicianRoute {
   const TechnicianRoute();
   static const path = '/technician';
 
@@ -50,7 +50,7 @@ class TechnicianRoute extends GoRouteData with _$TechnicianRoute {
 }
 
 @TypedGoRoute<TechnicianTicketsRoute>(path: TechnicianTicketsRoute.path)
-class TechnicianTicketsRoute extends GoRouteData with _$TechnicianTicketsRoute {
+class TechnicianTicketsRoute extends GoRouteData with $TechnicianTicketsRoute {
   const TechnicianTicketsRoute();
   static const path = '/technician/tickets';
 
@@ -62,7 +62,7 @@ class TechnicianTicketsRoute extends GoRouteData with _$TechnicianTicketsRoute {
 ////////////////////////////////////////////////////
 
 @TypedGoRoute<CustomersRoute>(path: CustomersRoute.path)
-class CustomersRoute extends GoRouteData with _$CustomersRoute {
+class CustomersRoute extends GoRouteData with $CustomersRoute {
   const CustomersRoute();
   static const path = '/customers';
 
@@ -74,7 +74,7 @@ class CustomersRoute extends GoRouteData with _$CustomersRoute {
 ////////////////////////////////////////////////////
 
 @TypedGoRoute<AdminRoute>(path: AdminRoute.path)
-class AdminRoute extends GoRouteData with _$AdminRoute {
+class AdminRoute extends GoRouteData with $AdminRoute {
   const AdminRoute();
   static const path = '/admin';
 
@@ -83,7 +83,7 @@ class AdminRoute extends GoRouteData with _$AdminRoute {
 }
 
 @TypedGoRoute<AdminTicketsRoute>(path: AdminTicketsRoute.path)
-class AdminTicketsRoute extends GoRouteData with _$AdminTicketsRoute {
+class AdminTicketsRoute extends GoRouteData with $AdminTicketsRoute {
   const AdminTicketsRoute();
   static const path = '/admin/tickets';
 
@@ -94,7 +94,7 @@ class AdminTicketsRoute extends GoRouteData with _$AdminTicketsRoute {
 
 @TypedGoRoute<AdminTicketsDetailsRoute>(path: AdminTicketsDetailsRoute.path)
 class AdminTicketsDetailsRoute extends GoRouteData
-    with _$AdminTicketsDetailsRoute {
+    with $AdminTicketsDetailsRoute {
   const AdminTicketsDetailsRoute();
   static const path = '/admin/tickets_details';
 

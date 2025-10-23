@@ -16,7 +16,7 @@ class TicketsView extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ticketsAsync = ref.watch(adminTicketsNotifierProvider);
+    final ticketsAsync = ref.watch(adminTicketsProvider);
     final techniciansAsync = ref.watch(techniciansProvider);
     final authNotifier = ref.read(authProvider.notifier);
 
@@ -25,9 +25,8 @@ class TicketsView extends HookConsumerWidget {
         title: const Text('All Service Tickets'),
         actions: [
           IconButton(
-            onPressed: () => ref
-                .read(adminTicketsNotifierProvider.notifier)
-                .refreshTickets(),
+            onPressed: () =>
+                ref.read(adminTicketsProvider.notifier).refreshTickets(),
             icon: const Icon(Icons.refresh),
             tooltip: 'Refresh',
           ),
@@ -52,9 +51,8 @@ class TicketsView extends HookConsumerWidget {
               Text('Error loading tickets: $error'),
               const SizedBox(height: 16),
               ElevatedButton(
-                onPressed: () => ref
-                    .read(adminTicketsNotifierProvider.notifier)
-                    .refreshTickets(),
+                onPressed: () =>
+                    ref.read(adminTicketsProvider.notifier).refreshTickets(),
                 child: const Text('Retry'),
               ),
             ],
@@ -97,7 +95,7 @@ class TicketsView extends HookConsumerWidget {
   ) {
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.read(adminTicketsNotifierProvider.notifier).refreshTickets();
+        await ref.read(adminTicketsProvider.notifier).refreshTickets();
       },
       child: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -429,10 +427,9 @@ class TicketsView extends HookConsumerWidget {
                     onTap: () async {
                       Navigator.of(context).pop();
                       final success = await ref
-                          .read(adminTicketsNotifierProvider.notifier)
+                          .read(adminTicketsProvider.notifier)
                           .assignTicketToTechnician(
-                            ticket.id,
-                            tech.id,
+                            ticket.copyWith(assignedTechnicianId: tech.id),
                             ref.read(authProvider).value?.$id ?? '',
                           );
                       if (success) {
@@ -499,7 +496,7 @@ class TicketsView extends HookConsumerWidget {
                   onTap: () async {
                     Navigator.of(context).pop();
                     final success = await ref
-                        .read(adminTicketsNotifierProvider.notifier)
+                        .read(adminTicketsProvider.notifier)
                         .updateTicketStatus(ticket.id, status);
                     if (success) {
                       Utils.toast(
@@ -542,7 +539,7 @@ class TicketsView extends HookConsumerWidget {
             onPressed: () async {
               Navigator.of(context).pop();
               final success = await ref
-                  .read(adminTicketsNotifierProvider.notifier)
+                  .read(adminTicketsProvider.notifier)
                   .deleteTicket(ticket.id);
               if (success) {
                 Utils.toast('Ticket deleted successfully');

@@ -6,7 +6,7 @@ import 'package:gym_management/config/utils.dart';
 import '../../auth/models/profile.dart';
 
 class TechniciansService {
-  final Databases databases;
+  final TablesDB databases;
   final Storage storage;
   final Functions functions;
 
@@ -31,19 +31,19 @@ class TechniciansService {
   }
 
   Future<List<Profile>> getTechnicians() async {
-    final response = await databases.listDocuments(
+    final response = await databases.listRows(
       databaseId: AppwriteConfig.databaseId,
-      collectionId: AppwriteConfig.profileCollectionId,
+      tableId: AppwriteConfig.profileCollectionId,
       queries: [Query.equal('role', UserRole.technician.name)],
     );
-    return response.documents.map((e) => Profile.fromJson(e.data)).toList();
+    return response.rows.map((row) => Profile.fromJson(row.data)).toList();
   }
 
   Future<void> deactivateTechnician(String email) async {
-    await databases.deleteDocument(
+    await databases.deleteRow(
       databaseId: AppwriteConfig.databaseId,
-      collectionId: AppwriteConfig.profileCollectionId,
-      documentId: email,
+      tableId: AppwriteConfig.profileCollectionId,
+      rowId: email,
     );
   }
 
@@ -105,7 +105,7 @@ class TechniciansService {
 
   static RealtimeSubscription subscribeProfiles(Realtime realtime) {
     return realtime.subscribe([
-      'databases.${AppwriteConfig.databaseId}.collections.${AppwriteConfig.profileCollectionId}.documents',
+      'databases.${AppwriteConfig.databaseId}.tables.${AppwriteConfig.profileCollectionId}.rows',
     ]);
   }
 }

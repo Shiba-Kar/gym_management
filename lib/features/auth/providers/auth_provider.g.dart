@@ -6,6 +6,9 @@ part of 'auth_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
 @ProviderFor(Auth)
 const authProvider = AuthProvider._();
 
@@ -29,7 +32,7 @@ final class AuthProvider extends $AsyncNotifierProvider<Auth, AppUser?> {
   Auth create() => Auth();
 }
 
-String _$authHash() => r'0a24095affb3bee1c54a78d7fb297d9f0f0efaa2';
+String _$authHash() => r'92819fec62e0acda3915a258cfb7ca6cd72cb292';
 
 abstract class _$Auth extends $AsyncNotifier<AppUser?> {
   FutureOr<AppUser?> build();
@@ -49,6 +52,3 @@ abstract class _$Auth extends $AsyncNotifier<AppUser?> {
     element.handleValue(ref, created);
   }
 }
-
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

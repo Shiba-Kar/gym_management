@@ -44,10 +44,15 @@ class TechnicianTickets extends _$TechnicianTickets {
         'databases.${AppwriteConfig.databaseId}.collections.${AppwriteConfig.serviceTicketsCollectionId}.documents',
       ]);
 
+      Utils.debLog(
+        "Real-time subscription established for technician: ${currentUser?.profile?.id}",
+      );
+
       final stream = subscription.stream.listen((event) async {
         Utils.debLog(
           "Technician tickets real-time event: ${event.timestamp} - ${event.events}",
         );
+        Utils.debLog("Event payload: ${event.payload}");
 
         // Process the real-time event
         await _handleRealtimeEvent(event);
@@ -69,41 +74,86 @@ class TechnicianTickets extends _$TechnicianTickets {
   /// Handle real-time events for technician's tickets
   Future<void> _handleRealtimeEvent(RealtimeMessage event) async {
     try {
-      final ticket = CustomerTicket.fromJson(event.payload);
       final currentUser = ref.read(authProvider).value;
 
-      // Only process tickets assigned to this technician
-      if (ticket.assignedTechnicianId != currentUser?.profile?.id) {
+      if (currentUser?.profile?.id == null) {
+        Utils.debLog("No current user or profile found for real-time event");
         return;
       }
 
+      final ticket = CustomerTicket.fromJson(event.payload);
       final currentTickets = state.requireValue;
       List<CustomerTicket> updatedTickets = List.from(currentTickets);
 
+      Utils.debLog(
+        "Processing real-time event for ticket: ${ticket.ticketNumber}, assigned to: ${ticket.assignedTechnicianId}, current user: ${currentUser?.profile?.id}",
+      );
+
       if (event.events.any((e) => e.contains('create'))) {
-        // Add new ticket with profiles
-        final ticketWithProfiles = await _fetchProfilesForTicket(ticket);
-        updatedTickets.add(ticketWithProfiles);
-        updatedTickets = _sortTicketsByPriority(updatedTickets);
-        state = AsyncData(updatedTickets);
-        Utils.debLog(
-          "New ticket assigned via real-time: ${ticket.ticketNumber}",
-        );
-      } else if (event.events.any((e) => e.contains('update'))) {
-        // Update existing ticket with profiles
-        final index = updatedTickets.indexWhere((t) => t.id == ticket.id);
-        if (index != -1) {
+        // Only add if ticket is assigned to this technician
+        if (ticket.assignedTechnicianId == currentUser?.profile?.id) {
           final ticketWithProfiles = await _fetchProfilesForTicket(ticket);
-          updatedTickets[index] = ticketWithProfiles;
+          updatedTickets.add(ticketWithProfiles);
           updatedTickets = _sortTicketsByPriority(updatedTickets);
           state = AsyncData(updatedTickets);
-          Utils.debLog("Ticket updated via real-time: ${ticket.ticketNumber}");
+          Utils.debLog(
+            "New ticket assigned via real-time: ${ticket.ticketNumber}",
+          );
+        } else {
+          Utils.debLog(
+            "New ticket created but not assigned to current technician: ${ticket.ticketNumber}",
+          );
+        }
+      } else if (event.events.any((e) => e.contains('update'))) {
+        // Check if this ticket was previously assigned to this technician
+        final existingTicketIndex = updatedTickets.indexWhere(
+          (t) => t.id == ticket.id,
+        );
+
+        if (existingTicketIndex != -1) {
+          // Ticket was previously assigned to this technician
+          if (ticket.assignedTechnicianId == currentUser?.profile?.id) {
+            // Still assigned to this technician - update it
+            final ticketWithProfiles = await _fetchProfilesForTicket(ticket);
+            updatedTickets[existingTicketIndex] = ticketWithProfiles;
+            updatedTickets = _sortTicketsByPriority(updatedTickets);
+            state = AsyncData(updatedTickets);
+            Utils.debLog(
+              "Ticket updated via real-time: ${ticket.ticketNumber}",
+            );
+          } else {
+            // No longer assigned to this technician - remove it
+            updatedTickets.removeAt(existingTicketIndex);
+            state = AsyncData(updatedTickets);
+            Utils.debLog(
+              "Ticket unassigned via real-time: ${ticket.ticketNumber}",
+            );
+          }
+        } else if (ticket.assignedTechnicianId == currentUser?.profile?.id) {
+          // Ticket is now assigned to this technician but wasn't before
+          // This handles admin assignments and reassignments
+          final ticketWithProfiles = await _fetchProfilesForTicket(ticket);
+          updatedTickets.add(ticketWithProfiles);
+          updatedTickets = _sortTicketsByPriority(updatedTickets);
+          state = AsyncData(updatedTickets);
+          Utils.debLog(
+            "Ticket newly assigned to current technician via real-time: ${ticket.ticketNumber}",
+          );
+        } else {
+          Utils.debLog(
+            "Ticket updated but not assigned to current technician: ${ticket.ticketNumber}",
+          );
         }
       } else if (event.events.any((e) => e.contains('delete'))) {
-        // Remove deleted ticket
-        updatedTickets.removeWhere((t) => t.id == ticket.id);
-        state = AsyncData(updatedTickets);
-        Utils.debLog("Ticket deleted via real-time: ${ticket.ticketNumber}");
+        // Remove deleted ticket if it was assigned to this technician
+        final existingTicketIndex = updatedTickets.indexWhere(
+          (t) => t.id == ticket.id,
+        );
+        if (existingTicketIndex != -1) {
+          updatedTickets.removeAt(existingTicketIndex);
+          state = AsyncData(updatedTickets);
+          Utils.debLog("Ticket deleted via real-time: ${ticket.ticketNumber}");
+        }
       }
     } catch (e) {
       Utils.debLog("Error handling technician real-time event: $e");
@@ -122,17 +172,17 @@ class TechnicianTickets extends _$TechnicianTickets {
 
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', currentUser!.profile!.id),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for all tickets
@@ -153,16 +203,16 @@ class TechnicianTickets extends _$TechnicianTickets {
       // Fetch customer profile
       final customerProfileResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.profileCollectionId,
+            tableId: AppwriteConfig.profileCollectionId,
             queries: [Query.equal('user_id', ticket.customerId)],
           );
 
       Profile? customerProfile;
-      if (customerProfileResult.documents.isNotEmpty) {
+      if (customerProfileResult.rows.isNotEmpty) {
         customerProfile = Profile.fromJson(
-          customerProfileResult.documents.first.data,
+          customerProfileResult.rows.first.data,
         );
       }
 
@@ -171,15 +221,15 @@ class TechnicianTickets extends _$TechnicianTickets {
       if (ticket.assignedTechnicianId != null) {
         final technicianProfileResult = await ref
             .read(appwriteDatabaseProvider)
-            .listDocuments(
+            .listRows(
               databaseId: AppwriteConfig.databaseId,
-              collectionId: AppwriteConfig.profileCollectionId,
+              tableId: AppwriteConfig.profileCollectionId,
               queries: [Query.equal('user_id', ticket.assignedTechnicianId!)],
             );
 
-        if (technicianProfileResult.documents.isNotEmpty) {
+        if (technicianProfileResult.rows.isNotEmpty) {
           technicianProfile = Profile.fromJson(
-            technicianProfileResult.documents.first.data,
+            technicianProfileResult.rows.first.data,
           );
         }
       }
@@ -201,13 +251,13 @@ class TechnicianTickets extends _$TechnicianTickets {
     try {
       final profilesResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.profileCollectionId,
+            tableId: AppwriteConfig.profileCollectionId,
           );
 
-      final profiles = profilesResult.documents
-          .map((doc) => Profile.fromJson(doc.data))
+      final profiles = profilesResult.rows
+          .map((row) => Profile.fromJson(row.data))
           .toList();
 
       // Create a map of user ID to profile for quick lookup
@@ -263,8 +313,17 @@ class TechnicianTickets extends _$TechnicianTickets {
 
   /// Refresh technician tickets
   Future<void> refreshTickets() async {
+    Utils.debLog("Manually refreshing technician tickets...");
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _fetchTechnicianTickets());
+    Utils.debLog("Technician tickets refreshed successfully");
+  }
+
+  /// Force refresh real-time subscription
+  Future<void> refreshRealTime() async {
+    Utils.debLog("Refreshing real-time subscription...");
+    await _initRealTime();
+    Utils.debLog("Real-time subscription refreshed");
   }
 
   /// Update ticket status
@@ -275,10 +334,10 @@ class TechnicianTickets extends _$TechnicianTickets {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'status': newStatus.name,
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -305,10 +364,10 @@ class TechnicianTickets extends _$TechnicianTickets {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'priority': newPriority.name,
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -335,10 +394,10 @@ class TechnicianTickets extends _$TechnicianTickets {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'scheduled_date': scheduledDate?.toIso8601String(),
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -368,9 +427,9 @@ class TechnicianTickets extends _$TechnicianTickets {
 
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', currentUser!.profile!.id),
               Query.equal('status', status.name),
@@ -378,8 +437,8 @@ class TechnicianTickets extends _$TechnicianTickets {
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -406,9 +465,9 @@ class TechnicianTickets extends _$TechnicianTickets {
 
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', currentUser!.profile!.id),
               Query.equal('priority', priority.name),
@@ -416,8 +475,8 @@ class TechnicianTickets extends _$TechnicianTickets {
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -446,9 +505,9 @@ class TechnicianTickets extends _$TechnicianTickets {
 
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', currentUser!.profile!.id),
               Query.search('ticket_number', searchQuery),
@@ -456,16 +515,16 @@ class TechnicianTickets extends _$TechnicianTickets {
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Also search in issue description
       final descriptionResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', currentUser.profile!.id),
               Query.search('issue_description', searchQuery),
@@ -473,8 +532,8 @@ class TechnicianTickets extends _$TechnicianTickets {
             ],
           );
 
-      final descriptionTickets = descriptionResult.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final descriptionTickets = descriptionResult.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Combine and remove duplicates

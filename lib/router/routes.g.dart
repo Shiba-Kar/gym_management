@@ -19,9 +19,9 @@ List<RouteBase> get $appRoutes => [
 ];
 
 RouteBase get $loginRoute =>
-    GoRouteData.$route(path: '/login', factory: _$LoginRoute._fromState);
+    GoRouteData.$route(path: '/login', factory: $LoginRoute._fromState);
 
-mixin _$LoginRoute on GoRouteData {
+mixin $LoginRoute on GoRouteData {
   static LoginRoute _fromState(GoRouterState state) => const LoginRoute();
 
   @override
@@ -42,9 +42,9 @@ mixin _$LoginRoute on GoRouteData {
 }
 
 RouteBase get $registerRoute =>
-    GoRouteData.$route(path: '/register', factory: _$RegisterRoute._fromState);
+    GoRouteData.$route(path: '/register', factory: $RegisterRoute._fromState);
 
-mixin _$RegisterRoute on GoRouteData {
+mixin $RegisterRoute on GoRouteData {
   static RegisterRoute _fromState(GoRouterState state) => const RegisterRoute();
 
   @override
@@ -65,9 +65,9 @@ mixin _$RegisterRoute on GoRouteData {
 }
 
 RouteBase get $profileRoute =>
-    GoRouteData.$route(path: '/profile', factory: _$ProfileRoute._fromState);
+    GoRouteData.$route(path: '/profile', factory: $ProfileRoute._fromState);
 
-mixin _$ProfileRoute on GoRouteData {
+mixin $ProfileRoute on GoRouteData {
   static ProfileRoute _fromState(GoRouterState state) => const ProfileRoute();
 
   @override
@@ -89,10 +89,10 @@ mixin _$ProfileRoute on GoRouteData {
 
 RouteBase get $technicianRoute => GoRouteData.$route(
   path: '/technician',
-  factory: _$TechnicianRoute._fromState,
+  factory: $TechnicianRoute._fromState,
 );
 
-mixin _$TechnicianRoute on GoRouteData {
+mixin $TechnicianRoute on GoRouteData {
   static TechnicianRoute _fromState(GoRouterState state) =>
       const TechnicianRoute();
 
@@ -115,10 +115,10 @@ mixin _$TechnicianRoute on GoRouteData {
 
 RouteBase get $technicianTicketsRoute => GoRouteData.$route(
   path: '/technician/tickets',
-  factory: _$TechnicianTicketsRoute._fromState,
+  factory: $TechnicianTicketsRoute._fromState,
 );
 
-mixin _$TechnicianTicketsRoute on GoRouteData {
+mixin $TechnicianTicketsRoute on GoRouteData {
   static TechnicianTicketsRoute _fromState(GoRouterState state) =>
       const TechnicianTicketsRoute();
 
@@ -139,12 +139,10 @@ mixin _$TechnicianTicketsRoute on GoRouteData {
   void replace(BuildContext context) => context.replace(location);
 }
 
-RouteBase get $customersRoute => GoRouteData.$route(
-  path: '/customers',
-  factory: _$CustomersRoute._fromState,
-);
+RouteBase get $customersRoute =>
+    GoRouteData.$route(path: '/customers', factory: $CustomersRoute._fromState);
 
-mixin _$CustomersRoute on GoRouteData {
+mixin $CustomersRoute on GoRouteData {
   static CustomersRoute _fromState(GoRouterState state) =>
       const CustomersRoute();
 
@@ -166,9 +164,9 @@ mixin _$CustomersRoute on GoRouteData {
 }
 
 RouteBase get $adminRoute =>
-    GoRouteData.$route(path: '/admin', factory: _$AdminRoute._fromState);
+    GoRouteData.$route(path: '/admin', factory: $AdminRoute._fromState);
 
-mixin _$AdminRoute on GoRouteData {
+mixin $AdminRoute on GoRouteData {
   static AdminRoute _fromState(GoRouterState state) => const AdminRoute();
 
   @override
@@ -190,10 +188,10 @@ mixin _$AdminRoute on GoRouteData {
 
 RouteBase get $adminTicketsRoute => GoRouteData.$route(
   path: '/admin/tickets',
-  factory: _$AdminTicketsRoute._fromState,
+  factory: $AdminTicketsRoute._fromState,
 );
 
-mixin _$AdminTicketsRoute on GoRouteData {
+mixin $AdminTicketsRoute on GoRouteData {
   static AdminTicketsRoute _fromState(GoRouterState state) =>
       const AdminTicketsRoute();
 
@@ -216,10 +214,10 @@ mixin _$AdminTicketsRoute on GoRouteData {
 
 RouteBase get $adminTicketsDetailsRoute => GoRouteData.$route(
   path: '/admin/tickets_details',
-  factory: _$AdminTicketsDetailsRoute._fromState,
+  factory: $AdminTicketsDetailsRoute._fromState,
 );
 
-mixin _$AdminTicketsDetailsRoute on GoRouteData {
+mixin $AdminTicketsDetailsRoute on GoRouteData {
   static AdminTicketsDetailsRoute _fromState(GoRouterState state) =>
       const AdminTicketsDetailsRoute();
 

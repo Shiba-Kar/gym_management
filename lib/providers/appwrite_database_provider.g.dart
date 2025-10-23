@@ -6,11 +6,14 @@ part of 'appwrite_database_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
 @ProviderFor(AppwriteDatabase)
 const appwriteDatabaseProvider = AppwriteDatabaseProvider._();
 
 final class AppwriteDatabaseProvider
-    extends $NotifierProvider<AppwriteDatabase, Databases> {
+    extends $NotifierProvider<AppwriteDatabase, TablesDB> {
   const AppwriteDatabaseProvider._()
     : super(
         from: null,
@@ -30,34 +33,31 @@ final class AppwriteDatabaseProvider
   AppwriteDatabase create() => AppwriteDatabase();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Databases value) {
+  Override overrideWithValue(TablesDB value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<Databases>(value),
+      providerOverride: $SyncValueProvider<TablesDB>(value),
     );
   }
 }
 
-String _$appwriteDatabaseHash() => r'42d2e5f6ad0b65df681dc58e5a80ffc2ca2ff728';
+String _$appwriteDatabaseHash() => r'1d268d38975ef92ef0bf31da5b957d67ad9becfa';
 
-abstract class _$AppwriteDatabase extends $Notifier<Databases> {
-  Databases build();
+abstract class _$AppwriteDatabase extends $Notifier<TablesDB> {
+  TablesDB build();
   @$mustCallSuper
   @override
   void runBuild() {
     final created = build();
-    final ref = this.ref as $Ref<Databases, Databases>;
+    final ref = this.ref as $Ref<TablesDB, TablesDB>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<Databases, Databases>,
-              Databases,
+              AnyNotifier<TablesDB, TablesDB>,
+              TablesDB,
               Object?,
               Object?
             >;
     element.handleValue(ref, created);
   }
 }
-
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

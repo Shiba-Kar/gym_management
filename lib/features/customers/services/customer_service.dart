@@ -8,7 +8,7 @@ import '../models/ticket_body.dart';
 class CustomerService {
   final Functions functions;
   final Storage storage;
-  final Databases databases;
+  final TablesDB databases;
 
   CustomerService(this.functions, this.storage, this.databases);
 
@@ -27,6 +27,11 @@ class CustomerService {
                 bucketId: AppwriteConfig.mediaBucketId,
                 fileId: ID.unique(),
                 file: InputFile.fromPath(path: xFile.path),
+                permissions: [
+                  Permission.delete(Role.user(ticketBody.customerId)),
+                  Permission.read(Role.user(ticketBody.customerId)),
+                  Permission.update(Role.user(ticketBody.customerId)),
+                ],
               ),
             ),
           );
@@ -48,11 +53,17 @@ class CustomerService {
         data['media'] = uploadedMediaIds;
       }
 
-      final result = await databases.createDocument(
+      final result = await databases.createRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
-        documentId: ID.unique(),
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
+        rowId: ID.unique(),
         data: data,
+        // permissions: [
+        //   Permission.read(Role.user(ticketBody.customerId)),
+        //   Permission.delete(Role.user(ticketBody.customerId)),
+        //   Permission.update(Role.user(ticketBody.customerId)),
+        //   Permission.update(Role.label('ADMIN')),
+        // ],
       );
 
       if (result.$id.isNotEmpty) {
@@ -73,14 +84,14 @@ class CustomerService {
     }
 
     try {
-      final result = await databases.listDocuments(
+      final result = await databases.listRows(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
         queries: [Query.equal('customer_id', customerId)],
       );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Sort tickets by priority (critical first) and then by creation date (newest first)
@@ -116,10 +127,10 @@ class CustomerService {
   // Get a specific ticket by ID
   Future<CustomerTicket?> getTicket(String ticketId) async {
     try {
-      final result = await databases.getDocument(
+      final result = await databases.getRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
-        documentId: ticketId,
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
+        rowId: ticketId,
       );
 
       return CustomerTicket.fromJson(result.data);
@@ -133,10 +144,10 @@ class CustomerService {
   // Update ticket status
   Future<bool> updateTicketStatus(String ticketId, TicketStatus status) async {
     try {
-      await databases.updateDocument(
+      await databases.updateRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
-        documentId: ticketId,
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
+        rowId: ticketId,
         data: {
           'status': status.name,
           'updated_at': DateTime.now().toIso8601String(),
@@ -165,19 +176,19 @@ class CustomerService {
           ),
         ),
       );
-      final docs = await databases.listDocuments(
+      final docs = await databases.listRows(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
         queries: [Query.equal('id', ticketId)],
       );
       if (docs.total != 1) return false;
-      await databases.updateDocument(
+      await databases.updateRow(
         databaseId: AppwriteConfig.databaseId,
-        collectionId: AppwriteConfig.serviceTicketsCollectionId,
-        documentId: docs.documents.first.$id,
+        tableId: AppwriteConfig.serviceTicketsCollectionId,
+        rowId: docs.rows.first.$id,
         data: {
           'media': [
-            ...docs.documents.first.data['media'],
+            ...docs.rows.first.data['media'],
             ...results.map((result) => result.$id),
           ],
         },

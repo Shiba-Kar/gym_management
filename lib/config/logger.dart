@@ -1,7 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'utils.dart';
 
-class Logger extends ProviderObserver {
+final class Logger extends ProviderObserver {
   @override
   void didUpdateProvider(
     ProviderObserverContext context,

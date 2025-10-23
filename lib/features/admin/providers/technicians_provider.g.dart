@@ -6,6 +6,9 @@ part of 'technicians_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+
 @ProviderFor(Technicians)
 const techniciansProvider = TechniciansProvider._();
 
@@ -30,7 +33,7 @@ final class TechniciansProvider
   Technicians create() => Technicians();
 }
 
-String _$techniciansHash() => r'12ae1e17e2c9b865bbaaac97058f877cda582157';
+String _$techniciansHash() => r'693b19018d65a56d7f360e0ac8557432a4895e84';
 
 abstract class _$Technicians extends $AsyncNotifier<List<Profile>> {
   FutureOr<List<Profile>> build();
@@ -50,6 +53,3 @@ abstract class _$Technicians extends $AsyncNotifier<List<Profile>> {
     element.handleValue(ref, created);
   }
 }
-
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

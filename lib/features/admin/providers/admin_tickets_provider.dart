@@ -21,7 +21,7 @@ part 'admin_tickets_provider.g.dart';
 /// - Real-time ticket monitoring
 /// - Search and filtering capabilities
 @riverpod
-class AdminTicketsNotifier extends _$AdminTicketsNotifier {
+class AdminTickets extends _$AdminTickets {
   @override
   Future<List<CustomerTicket>> build() async {
     final tickets = await _fetchAllTickets();
@@ -100,16 +100,16 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
       // Fetch customer profile
       final customerProfileResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.profileCollectionId,
+            tableId: AppwriteConfig.profileCollectionId,
             queries: [Query.equal('user_id', ticket.assignedTechnicianId)],
           );
 
       Profile? customerProfile;
-      if (customerProfileResult.documents.isNotEmpty) {
+      if (customerProfileResult.rows.isNotEmpty) {
         customerProfile = Profile.fromJson(
-          customerProfileResult.documents.first.data,
+          customerProfileResult.rows.first.data,
         );
       }
 
@@ -118,15 +118,15 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
       if (ticket.assignedTechnicianId != null) {
         final technicianProfileResult = await ref
             .read(appwriteDatabaseProvider)
-            .listDocuments(
+            .listRows(
               databaseId: AppwriteConfig.databaseId,
-              collectionId: AppwriteConfig.profileCollectionId,
+              tableId: AppwriteConfig.profileCollectionId,
               queries: [Query.equal('user_id', ticket.assignedTechnicianId!)],
             );
 
-        if (technicianProfileResult.documents.isNotEmpty) {
+        if (technicianProfileResult.rows.isNotEmpty) {
           technicianProfile = Profile.fromJson(
-            technicianProfileResult.documents.first.data,
+            technicianProfileResult.rows.first.data,
           );
         }
       }
@@ -148,9 +148,9 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.orderDesc(
                 '\$createdAt',
@@ -158,7 +158,7 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
             ],
           );
 
-      final tickets = result.documents
+      final tickets = result.rows
           .map((doc) => CustomerTicket.fromJson(doc.data))
           .toList();
 
@@ -181,13 +181,13 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final profilesResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.profileCollectionId,
+            tableId: AppwriteConfig.profileCollectionId,
           );
 
-      final profiles = profilesResult.documents
-          .map((doc) => Profile.fromJson(doc.data))
+      final profiles = profilesResult.rows
+          .map((row) => Profile.fromJson(row.data))
           .toList();
 
       // Create a map of user ID to profile for quick lookup
@@ -252,17 +252,17 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('status', status.name),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -283,17 +283,17 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('priority', priority.name),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -314,17 +314,17 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('assigned_technician_id', technicianId),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -343,17 +343,17 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.equal('customer_id', customerId),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -376,33 +376,33 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.search('ticket_number', searchQuery),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Also search in issue description
       final descriptionResult = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [
               Query.search('issue_description', searchQuery),
               Query.orderDesc('\$createdAt'),
             ],
           );
 
-      final descriptionTickets = descriptionResult.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final descriptionTickets = descriptionResult.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Combine and remove duplicates
@@ -434,10 +434,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'status': newStatus.name,
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -458,23 +458,41 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
 
   /// Assign ticket to technician
   Future<bool> assignTicketToTechnician(
-    String ticketId,
-    String technicianId,
+    CustomerTicket ticket,
     String adminId,
   ) async {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticket.id,
             data: {
-              'assigned_technician_id': technicianId,
+              'assigned_technician_id': ticket.assignedTechnicianId,
               'assigned_by_admin_id': adminId,
               'status': TicketStatus.assigned.name,
-              '\$updatedAt': DateTime.now().toIso8601String(),
             },
+            // permissions: [
+            //   // Customer permissions
+            //   Permission.read(Role.user(ticket.customerId)),
+            //   Permission.write(Role.user(ticket.customerId)),
+            //   Permission.delete(Role.user(ticket.customerId)),
+            //   Permission.update(Role.user(ticket.customerId)),
+            //   // Technician permissions
+            //   Permission.read(Role.user(ticket.assignedTechnicianId!)),
+            //   Permission.write(Role.user(ticket.assignedTechnicianId!)),
+            //   // Admin permissions - ensure admin can still access the document
+            //   Permission.read(Role.user(adminId)),
+            //   Permission.write(Role.user(adminId)),
+            //   Permission.delete(Role.user(adminId)),
+            //   Permission.update(Role.user(adminId)),
+            //   // Also allow any admin with ADMIN label
+            //   Permission.read(Role.label('ADMIN')),
+            //   Permission.write(Role.label('ADMIN')),
+            //   Permission.delete(Role.label('ADMIN')),
+            //   Permission.update(Role.label('ADMIN')),
+            // ],
           );
 
       // Refresh the tickets list
@@ -494,10 +512,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'assigned_technician_id': null,
               'assigned_by_admin_id': null,
@@ -526,10 +544,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'priority': newPriority.name,
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -556,10 +574,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: {
               'scheduled_date': scheduledDate?.toIso8601String(),
               '\$updatedAt': DateTime.now().toIso8601String(),
@@ -614,10 +632,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
 
       await ref
           .read(appwriteDatabaseProvider)
-          .updateDocument(
+          .updateRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
             data: updateData,
           );
 
@@ -638,10 +656,10 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       await ref
           .read(appwriteDatabaseProvider)
-          .deleteDocument(
+          .deleteRow(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
-            documentId: ticketId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
+            rowId: ticketId,
           );
 
       // Refresh the tickets list
@@ -707,13 +725,13 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
     try {
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: [Query.orderDesc('\$createdAt'), Query.limit(limit)],
           );
 
-      final tickets = result.documents
+      final tickets = result.rows
           .map((doc) => CustomerTicket.fromJson(doc.data))
           .toList();
 
@@ -762,14 +780,14 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
 
       final result = await ref
           .read(appwriteDatabaseProvider)
-          .listDocuments(
+          .listRows(
             databaseId: AppwriteConfig.databaseId,
-            collectionId: AppwriteConfig.serviceTicketsCollectionId,
+            tableId: AppwriteConfig.serviceTicketsCollectionId,
             queries: queries,
           );
 
-      final tickets = result.documents
-          .map((doc) => CustomerTicket.fromJson(doc.data))
+      final tickets = result.rows
+          .map((row) => CustomerTicket.fromJson(row.data))
           .toList();
 
       // Fetch profiles for tickets
@@ -897,14 +915,14 @@ class AdminTicketsNotifier extends _$AdminTicketsNotifier {
 /// Provider for ticket statistics
 @riverpod
 Future<Map<String, int>> ticketStatistics(Ref ref) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketStatistics();
 }
 
 /// Provider for recent tickets
 @riverpod
 Future<List<CustomerTicket>> recentTickets(Ref ref, {int limit = 10}) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getRecentTickets(limit: limit);
 }
 
@@ -914,7 +932,7 @@ Future<List<CustomerTicket>> ticketsByStatus(
   Ref ref,
   TicketStatus status,
 ) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketsByStatus(status);
 }
 
@@ -924,7 +942,7 @@ Future<List<CustomerTicket>> ticketsByPriority(
   Ref ref,
   TicketPriority priority,
 ) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketsByPriority(priority);
 }
 
@@ -934,7 +952,7 @@ Future<List<CustomerTicket>> ticketsByTechnician(
   Ref ref,
   String technicianId,
 ) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketsByTechnician(technicianId);
 }
 
@@ -944,14 +962,14 @@ Future<List<CustomerTicket>> ticketsByCustomer(
   Ref ref,
   String customerId,
 ) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketsByCustomer(customerId);
 }
 
 /// Provider for ticket search
 @riverpod
 Future<List<CustomerTicket>> ticketSearch(Ref ref, String searchQuery) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.searchTickets(searchQuery);
 }
 
@@ -966,7 +984,7 @@ Future<Map<String, dynamic>> paginatedTickets(
   String? technicianId,
   String? customerId,
 }) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.getTicketsWithPagination(
     offset: offset,
     limit: limit,
@@ -983,27 +1001,27 @@ Future<Map<String, Uint8List>> mediaImages(
   Ref ref,
   List<String> mediaIds,
 ) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.fetchMediaImages(mediaIds);
 }
 
 /// Provider for fetching a single image as Uint8List
 @riverpod
 Future<Uint8List?> singleMediaImage(Ref ref, String mediaId) async {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return await adminTicketsNotifier.fetchSingleImage(mediaId);
 }
 
 /// Provider for getting media preview URL
 @riverpod
 String mediaPreviewUrl(Ref ref, String mediaId) {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return adminTicketsNotifier.getMediaPreviewUrl(mediaId);
 }
 
 /// Provider for getting media view URL
 @riverpod
 String mediaViewUrl(Ref ref, String mediaId) {
-  final adminTicketsNotifier = ref.read(adminTicketsNotifierProvider.notifier);
+  final adminTicketsNotifier = ref.read(adminTicketsProvider.notifier);
   return adminTicketsNotifier.getMediaViewUrl(mediaId);
 }

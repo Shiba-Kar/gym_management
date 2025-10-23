@@ -1,11 +1,11 @@
-name: create_technician
+name: admin
 version: 1.0.0
 
 environment:
-  sdk: ^2.17.0
+  sdk: ^3.8.0
 
 dependencies:
-  dart_appwrite: 16.0.0
+  dart_appwrite: ^19.2.1
 
 dev_dependencies:
-  lints: ^2.0.0
+  lints: ^6.0.0

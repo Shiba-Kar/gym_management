@@ -10,7 +10,7 @@ Future<dynamic> main() async {
       .setKey(Platform.environment['APPWRITE_API_KEY'])
       .setSelfSigned(status: false);
 
-  final databases = Databases(client);
+  final tables = TablesDB(client);
   final random = Random();
 
   // Database and collection IDs - update these with your actual IDs
@@ -96,12 +96,7 @@ Future<dynamic> main() async {
     'cancelled',
   ];
 
-  final List<String> ticketPriorities = [
-    'low',
-    'medium',
-    'high',
-    'urgent',
-  ];
+  final List<String> ticketPriorities = ['low', 'medium', 'high', 'urgent'];
 
   // Predefined user IDs for ticket generation
   final List<String> customerIds = [
@@ -126,7 +121,8 @@ Future<dynamic> main() async {
     print('🎫 Starting sample ticket generation...');
     print('👥 Using predefined customer IDs: ${customerIds.length} customers');
     print(
-        '🔧 Using predefined technician IDs: ${technicianIds.length} technicians');
+      '🔧 Using predefined technician IDs: ${technicianIds.length} technicians',
+    );
 
     // Generate random tickets
     const int ticketCount = 20;
@@ -158,21 +154,23 @@ Future<dynamic> main() async {
         'priority': priority,
         'issue_description': '$issueDescription - $equipmentType',
         'location': location,
-        'scheduled_date':
-            now.add(Duration(days: random.nextInt(30) + 1)).toIso8601String(),
+        'scheduled_date': now
+            .add(Duration(days: random.nextInt(30) + 1))
+            .toIso8601String(),
         'media': <String>[],
       };
 
-      final specialResult = await databases.createDocument(
+      final specialResult = await tables.createRow(
         databaseId: databaseId,
-        collectionId: serviceTicketsCollectionId,
-        documentId: ID.unique(),
+        tableId: serviceTicketsCollectionId,
+        rowId: ID.unique(),
         data: specialTicketData,
       );
 
       createdTicketIds.add(specialResult.$id);
       print(
-          '🎯 Created special ticket for user 68c67874ed9ab0e67516: $specialTicketNumber ($ticketStatus - $priority)');
+        '🎯 Created special ticket for user 68c67874ed9ab0e67516: $specialTicketNumber ($ticketStatus - $priority)',
+      );
     } catch (e) {
       print('❌ Error creating special ticket: $e');
     }
@@ -225,16 +223,17 @@ Future<dynamic> main() async {
           'media': <String>[], // array (optional)
         };
 
-        final result = await databases.createDocument(
+        final result = await tables.createRow(
           databaseId: databaseId,
-          collectionId: serviceTicketsCollectionId,
-          documentId: ID.unique(),
+          tableId: serviceTicketsCollectionId,
+          rowId: ID.unique(),
           data: ticketData,
         );
 
         createdTicketIds.add(result.$id);
         print(
-            '✅ Created ticket ${i + 1}/$ticketCount: $ticketNumber ($ticketStatus - $priority)');
+          '✅ Created ticket ${i + 1}/$ticketCount: $ticketNumber ($ticketStatus - $priority)',
+        );
 
         // Add small delay to avoid rate limiting
         await Future.delayed(Duration(milliseconds: 100));

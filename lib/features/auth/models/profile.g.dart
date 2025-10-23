@@ -33,8 +33,8 @@ const _$UserRoleEnumMap = {
 };
 
 const _$UserStatusEnumMap = {
-  UserStatus.active: 'AVAILABLE',
-  UserStatus.inactive: 'BUSY',
-  UserStatus.suspended: 'DEACTIVATED',
-  UserStatus.pending: 'OFFLINE',
+  UserStatus.AVAILABLE: 'AVAILABLE',
+  UserStatus.BUSY: 'BUSY',
+  UserStatus.DEACTIVATED: 'DEACTIVATED',
+  UserStatus.OFFLINE: 'OFFLINE',
 };

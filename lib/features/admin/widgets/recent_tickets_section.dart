@@ -11,7 +11,7 @@ class RecentTicketsSection extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ticketsAsync = ref.watch(adminTicketsNotifierProvider);
+    final ticketsAsync = ref.watch(adminTicketsProvider);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(20.0),

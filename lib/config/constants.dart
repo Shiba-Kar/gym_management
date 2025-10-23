@@ -25,12 +25,6 @@ class AppConstants {
   static const UserRole roleTechnician = UserRole.technician;
   static const UserRole roleCustomer = UserRole.customer;
 
-  // User Statuses - Using enums from Profile model
-  static const UserStatus statusActive = UserStatus.active;
-  static const UserStatus statusInactive = UserStatus.inactive;
-  static const UserStatus statusSuspended = UserStatus.suspended;
-  static const UserStatus statusPending = UserStatus.pending;
-
   // Work Log Actions
   static const String actionCheckIn = 'check_in';
   static const String actionCheckOut = 'check_out';

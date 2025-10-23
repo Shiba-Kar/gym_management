@@ -469,104 +469,6 @@
             "indexes": []
         },
         {
-            "$id": "work_logs",
-            "$permissions": [
-                "read(\"users\")",
-                "create(\"users\")",
-                "update(\"users\")",
-                "delete(\"users\")",
-                "read(\"any\")",
-                "create(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
-            "databaseId": "689e339500081bcd7a32",
-            "name": "Work Logs",
-            "enabled": true,
-            "documentSecurity": true,
-            "attributes": [
-                {
-                    "key": "ticket_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 36,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "technician_id",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "size": 36,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "action",
-                    "type": "string",
-                    "required": true,
-                    "array": false,
-                    "elements": [
-                        "check_in",
-                        "check_out",
-                        "start_work",
-                        "pause_work",
-                        "resume_work",
-                        "complete_work",
-                        "add_note"
-                    ],
-                    "format": "enum",
-                    "default": null
-                },
-                {
-                    "key": "notes",
-                    "type": "string",
-                    "required": false,
-                    "array": false,
-                    "size": 2000,
-                    "default": null,
-                    "encrypt": false
-                },
-                {
-                    "key": "check_in_time",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "check_out_time",
-                    "type": "datetime",
-                    "required": false,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                },
-                {
-                    "key": "created_at",
-                    "type": "datetime",
-                    "required": true,
-                    "array": false,
-                    "format": "",
-                    "default": null
-                }
-            ],
-            "indexes": [
-                {
-                    "key": "ticket_id_index",
-                    "type": "key",
-                    "status": "available",
-                    "attributes": [
-                        "ticket_id"
-                    ],
-                    "orders": []
-                }
-            ]
-        },
-        {
             "$id": "notifications",
             "$permissions": [
                 "read(\"users\")",
@@ -669,7 +571,7 @@
         {
             "$id": "create_technician",
             "name": "create_technician",
-            "runtime": "dart-3.3",
+            "runtime": "dart-3.8",
             "specification": "s-1vcpu-512mb",
             "execute": [
                 "label:ADMIN"
@@ -703,7 +605,7 @@
         {
             "$id": "68a0c86b0029fe0b04e4",
             "name": "delete_profile_on_delete_user",
-            "runtime": "dart-3.3",
+            "runtime": "dart-3.8",
             "specification": "s-0.5vcpu-512mb",
             "execute": [
                 "label:ADMIN"
@@ -739,7 +641,7 @@
         {
             "$id": "68afd10600117444ee10",
             "name": "on_profile_update",
-            "runtime": "dart-3.3",
+            "runtime": "dart-3.8",
             "specification": "s-0.5vcpu-512mb",
             "execute": [
                 "any"
@@ -775,7 +677,7 @@
         {
             "$id": "68c67950001c5310c0db",
             "name": "on_ticket_delete_delete_media",
-            "runtime": "dart-3.3",
+            "runtime": "dart-3.8",
             "specification": "s-1vcpu-512mb",
             "execute": [
                 "any"
@@ -796,6 +698,444 @@
             "entrypoint": "lib/main.dart",
             "commands": "dart pub get",
             "path": "appwrite_functions/on_ticket_delete_delete_media"
+        }
+    ],
+    "buckets": [
+        {
+            "$id": "media_bucket",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")"
+            ],
+            "fileSecurity": true,
+            "name": "Media",
+            "enabled": true,
+            "maximumFileSize": 30000000,
+            "allowedFileExtensions": [],
+            "compression": "none",
+            "encryption": true,
+            "antivirus": true
+        }
+    ],
+    "tablesDB": [
+        {
+            "$id": "689e339500081bcd7a32",
+            "name": "DEVELOPMENT",
+            "enabled": true
+        },
+        {
+            "$id": "production",
+            "name": "PRODUCTION",
+            "enabled": true
+        }
+    ],
+    "tables": [
+        {
+            "$id": "service_tickets",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")",
+                "create(\"label:ADMIN\")",
+                "read(\"label:ADMIN\")",
+                "update(\"label:ADMIN\")",
+                "delete(\"label:ADMIN\")"
+            ],
+            "databaseId": "689e339500081bcd7a32",
+            "name": "Service Tickets",
+            "enabled": true,
+            "rowSecurity": true,
+            "columns": [
+                {
+                    "key": "ticket_number",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 50,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "customer_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "assigned_technician_id",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "assigned_by_admin_id",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "status",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "elements": [
+                        "open",
+                        "assigned",
+                        "in_progress",
+                        "completed",
+                        "cancelled",
+                        "on_hold"
+                    ],
+                    "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "priority",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "elements": [
+                        "low",
+                        "medium",
+                        "high",
+                        "urgent",
+                        "critical"
+                    ],
+                    "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "issue_description",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 2000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "location",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 1000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "scheduled_date",
+                    "type": "datetime",
+                    "required": false,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                },
+                {
+                    "key": "media",
+                    "type": "string",
+                    "required": false,
+                    "array": true,
+                    "size": 1000,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "ticket_number_unique",
+                    "type": "unique",
+                    "status": "available",
+                    "columns": [
+                        "ticket_number"
+                    ],
+                    "orders": []
+                },
+                {
+                    "key": "status_priority_index",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "status",
+                        "priority"
+                    ],
+                    "orders": []
+                },
+                {
+                    "key": "customer_id_index",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "customer_id"
+                    ],
+                    "orders": []
+                },
+                {
+                    "key": "technician_id_index",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "assigned_technician_id"
+                    ],
+                    "orders": []
+                }
+            ]
+        },
+        {
+            "$id": "notifications",
+            "$permissions": [
+                "read(\"users\")",
+                "create(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")",
+                "read(\"any\")",
+                "create(\"any\")",
+                "update(\"any\")",
+                "delete(\"any\")"
+            ],
+            "databaseId": "689e339500081bcd7a32",
+            "name": "Notifications",
+            "enabled": true,
+            "rowSecurity": true,
+            "columns": [
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "ticket_id",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "type",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "elements": [
+                        "ticket_assigned",
+                        "ticket_updated",
+                        "ticket_completed",
+                        "work_started",
+                        "work_completed",
+                        "system_alert",
+                        "reminder"
+                    ],
+                    "format": "enum",
+                    "default": null
+                },
+                {
+                    "key": "message",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 1000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "is_read",
+                    "type": "boolean",
+                    "required": true,
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "key": "sent_at",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "user_id_index",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "orders": []
+                },
+                {
+                    "key": "is_read_index",
+                    "type": "key",
+                    "status": "available",
+                    "columns": [
+                        "is_read"
+                    ],
+                    "orders": []
+                }
+            ]
+        },
+        {
+            "$id": "profile",
+            "$permissions": [
+                "create(\"users\")",
+                "read(\"users\")",
+                "create(\"label:ADMIN\")",
+                "read(\"label:ADMIN\")",
+                "update(\"label:ADMIN\")",
+                "delete(\"label:ADMIN\")"
+            ],
+            "databaseId": "689e339500081bcd7a32",
+            "name": "Profile",
+            "enabled": true,
+            "rowSecurity": true,
+            "columns": [
+                {
+                    "key": "user_id",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "role",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "elements": [
+                        "TECHNICIAN",
+                        "ADMIN",
+                        "CUSTOMER"
+                    ],
+                    "format": "enum",
+                    "default": "CUSTOMER"
+                },
+                {
+                    "key": "email",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "format": "email",
+                    "default": null
+                },
+                {
+                    "key": "address",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 1000,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "name",
+                    "type": "string",
+                    "required": true,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "lastseen",
+                    "type": "datetime",
+                    "required": false,
+                    "array": false,
+                    "format": "",
+                    "default": null
+                },
+                {
+                    "key": "status",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "elements": [
+                        "AVAILABLE",
+                        "BUSY",
+                        "OFFLINE",
+                        "DEACTIVATED"
+                    ],
+                    "format": "enum",
+                    "default": "OFFLINE"
+                },
+                {
+                    "key": "latitude",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "longitude",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "phone",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 255,
+                    "default": null,
+                    "encrypt": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "user_id_index",
+                    "type": "unique",
+                    "status": "available",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                },
+                {
+                    "key": "user_id_search",
+                    "type": "fulltext",
+                    "status": "available",
+                    "columns": [
+                        "user_id"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                },
+                {
+                    "key": "type_index",
+                    "type": "fulltext",
+                    "status": "available",
+                    "columns": [
+                        "role"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ]
         }
     ]
 }

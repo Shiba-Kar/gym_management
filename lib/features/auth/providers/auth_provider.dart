@@ -20,6 +20,7 @@ class Auth extends _$Auth {
       ref.read(appwriteFunctionProvider),
       ref.read(appwriteStorageProvider),
     );
+
     final user = await _authService.getUser();
     Utils.debLog("Auth provider user: ${user?.toJson()}");
     return user;
@@ -96,6 +97,50 @@ class Auth extends _$Auth {
     } catch (e) {
       Utils.debLog("Customer registration error: $e");
       state = AsyncError(e, StackTrace.current);
+      return false;
+    }
+  }
+
+  /// Update user status
+  ///
+  /// Example usage:
+  /// ```dart
+  /// // Set user to online
+  /// await ref.read(authProvider.notifier).updateUserStatus(UserStatus.AVAILABLE);
+  ///
+  /// // Set user to offline
+  /// await ref.read(authProvider.notifier).updateUserStatus(UserStatus.OFFLINE);
+  ///
+  /// // Set user to busy
+  /// await ref.read(authProvider.notifier).updateUserStatus(UserStatus.BUSY);
+  /// ```
+  Future<bool> updateUserStatus(UserStatus newStatus) async {
+    Utils.debLog("Updating user status to: ${newStatus.name}");
+
+    try {
+      final currentUser = state.value;
+      if (currentUser?.profile?.id == null) {
+        Utils.debLog("No current user or profile found");
+        Utils.toast("User not authenticated");
+        return false;
+      }
+
+      final success = await _authService.updateUserStatus(
+        currentUser!.profile!.id,
+        newStatus,
+      );
+
+      if (success) {
+        // Refresh the auth state to get updated profile
+        ref.invalidateSelf();
+        Utils.toast("Status updated to ${newStatus.name}");
+      }
+
+      return success;
+    } catch (e) {
+      Utils.debLog("Error updating user status: $e");
+      state = AsyncError(e, StackTrace.current);
+      Utils.toast("Failed to update status");
       return false;
     }
   }

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dart_appwrite/dart_appwrite.dart';
 
 // This Appwrite function will be executed every time your function is triggered
-Future<dynamic> main(final context) async {
+Future<dynamic> main(dynamic context) async {
   // You can use the Appwrite SDK to interact with other services
   // For this example, we're using the Users service
   final client = Client()
@@ -11,7 +11,7 @@ Future<dynamic> main(final context) async {
       .setProject(Platform.environment['APPWRITE_FUNCTION_PROJECT_ID'] ?? '')
       .setKey(context.req.headers['x-appwrite-key'] ?? '');
   final users = Users(client);
-  final databases = Databases(client);
+  final tables = TablesDB(client);
   try {
     final req = context.req.bodyJson;
     final user = await users.create(
@@ -21,10 +21,10 @@ Future<dynamic> main(final context) async {
       password: req['password'],
     );
     await users.updateLabels(userId: user.$id, labels: ['TECHNICIAN']);
-    await databases.createDocument(
+    await tables.createRow(
       databaseId: '689e339500081bcd7a32',
-      collectionId: 'profile',
-      documentId: ID.unique(),
+      tableId: 'profile',
+      rowId: ID.unique(),
       permissions: [
         Permission.update(Role.user(user.$id)),
         Permission.delete(Role.user(user.$id)),
@@ -41,7 +41,5 @@ Future<dynamic> main(final context) async {
     return context.res.json({'error': e.toString()});
   }
   context.log('Technician created successfully');
-  return context.res.json({
-    'success': 'true',
-  });
+  return context.res.json({'success': 'true'});
 }
