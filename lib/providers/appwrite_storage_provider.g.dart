@@ -10,11 +10,11 @@ part of 'appwrite_storage_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteStorage)
-const appwriteStorageProvider = AppwriteStorageProvider._();
+final appwriteStorageProvider = AppwriteStorageProvider._();
 
 final class AppwriteStorageProvider
     extends $NotifierProvider<AppwriteStorage, Storage> {
-  const AppwriteStorageProvider._()
+  AppwriteStorageProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteStorage extends $Notifier<Storage> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Storage, Storage>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteStorage extends $Notifier<Storage> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

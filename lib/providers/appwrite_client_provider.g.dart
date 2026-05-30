@@ -10,11 +10,11 @@ part of 'appwrite_client_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteClient)
-const appwriteClientProvider = AppwriteClientProvider._();
+final appwriteClientProvider = AppwriteClientProvider._();
 
 final class AppwriteClientProvider
     extends $NotifierProvider<AppwriteClient, Client> {
-  const AppwriteClientProvider._()
+  AppwriteClientProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteClient extends $Notifier<Client> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Client, Client>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteClient extends $Notifier<Client> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

@@ -18,7 +18,7 @@ part of 'admin_tickets_provider.dart';
 /// - Search and filtering capabilities
 
 @ProviderFor(AdminTickets)
-const adminTicketsProvider = AdminTicketsProvider._();
+final adminTicketsProvider = AdminTicketsProvider._();
 
 /// Admin tickets provider for managing all service tickets
 ///
@@ -38,7 +38,7 @@ final class AdminTicketsProvider
   /// - Ticket assignment to technicians
   /// - Real-time ticket monitoring
   /// - Search and filtering capabilities
-  const AdminTicketsProvider._()
+  AdminTicketsProvider._()
     : super(
         from: null,
         argument: null,
@@ -57,7 +57,7 @@ final class AdminTicketsProvider
   AdminTickets create() => AdminTickets();
 }
 
-String _$adminTicketsHash() => r'81bd8f60725cb75c725ebe9f425ded94e56b5631';
+String _$adminTicketsHash() => r'1c5c26743164824b7aa2dc1c4f19a187cd110006';
 
 /// Admin tickets provider for managing all service tickets
 ///
@@ -73,7 +73,6 @@ abstract class _$AdminTickets extends $AsyncNotifier<List<CustomerTicket>> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref =
         this.ref
             as $Ref<AsyncValue<List<CustomerTicket>>, List<CustomerTicket>>;
@@ -88,14 +87,14 @@ abstract class _$AdminTickets extends $AsyncNotifier<List<CustomerTicket>> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }
 
 /// Provider for ticket statistics
 
 @ProviderFor(ticketStatistics)
-const ticketStatisticsProvider = TicketStatisticsProvider._();
+final ticketStatisticsProvider = TicketStatisticsProvider._();
 
 /// Provider for ticket statistics
 
@@ -108,7 +107,7 @@ final class TicketStatisticsProvider
         >
     with $FutureModifier<Map<String, int>>, $FutureProvider<Map<String, int>> {
   /// Provider for ticket statistics
-  const TicketStatisticsProvider._()
+  TicketStatisticsProvider._()
     : super(
         from: null,
         argument: null,
@@ -139,7 +138,7 @@ String _$ticketStatisticsHash() => r'd48f5007c497d071408e188659610001f08e526a';
 /// Provider for recent tickets
 
 @ProviderFor(recentTickets)
-const recentTicketsProvider = RecentTicketsFamily._();
+final recentTicketsProvider = RecentTicketsFamily._();
 
 /// Provider for recent tickets
 
@@ -154,7 +153,7 @@ final class RecentTicketsProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for recent tickets
-  const RecentTicketsProvider._({
+  RecentTicketsProvider._({
     required RecentTicketsFamily super.from,
     required int super.argument,
   }) : super(
@@ -204,7 +203,7 @@ String _$recentTicketsHash() => r'c328a7c4f5125864648f08f5f165a8dfd303d41c';
 
 final class RecentTicketsFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<CustomerTicket>>, int> {
-  const RecentTicketsFamily._()
+  RecentTicketsFamily._()
     : super(
         retry: null,
         name: r'recentTicketsProvider',
@@ -225,7 +224,7 @@ final class RecentTicketsFamily extends $Family
 /// Provider for tickets by status
 
 @ProviderFor(ticketsByStatus)
-const ticketsByStatusProvider = TicketsByStatusFamily._();
+final ticketsByStatusProvider = TicketsByStatusFamily._();
 
 /// Provider for tickets by status
 
@@ -240,7 +239,7 @@ final class TicketsByStatusProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for tickets by status
-  const TicketsByStatusProvider._({
+  TicketsByStatusProvider._({
     required TicketsByStatusFamily super.from,
     required TicketStatus super.argument,
   }) : super(
@@ -294,7 +293,7 @@ final class TicketsByStatusFamily extends $Family
           FutureOr<List<CustomerTicket>>,
           TicketStatus
         > {
-  const TicketsByStatusFamily._()
+  TicketsByStatusFamily._()
     : super(
         retry: null,
         name: r'ticketsByStatusProvider',
@@ -315,7 +314,7 @@ final class TicketsByStatusFamily extends $Family
 /// Provider for tickets by priority
 
 @ProviderFor(ticketsByPriority)
-const ticketsByPriorityProvider = TicketsByPriorityFamily._();
+final ticketsByPriorityProvider = TicketsByPriorityFamily._();
 
 /// Provider for tickets by priority
 
@@ -330,7 +329,7 @@ final class TicketsByPriorityProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for tickets by priority
-  const TicketsByPriorityProvider._({
+  TicketsByPriorityProvider._({
     required TicketsByPriorityFamily super.from,
     required TicketPriority super.argument,
   }) : super(
@@ -384,7 +383,7 @@ final class TicketsByPriorityFamily extends $Family
           FutureOr<List<CustomerTicket>>,
           TicketPriority
         > {
-  const TicketsByPriorityFamily._()
+  TicketsByPriorityFamily._()
     : super(
         retry: null,
         name: r'ticketsByPriorityProvider',
@@ -405,7 +404,7 @@ final class TicketsByPriorityFamily extends $Family
 /// Provider for tickets by technician
 
 @ProviderFor(ticketsByTechnician)
-const ticketsByTechnicianProvider = TicketsByTechnicianFamily._();
+final ticketsByTechnicianProvider = TicketsByTechnicianFamily._();
 
 /// Provider for tickets by technician
 
@@ -420,7 +419,7 @@ final class TicketsByTechnicianProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for tickets by technician
-  const TicketsByTechnicianProvider._({
+  TicketsByTechnicianProvider._({
     required TicketsByTechnicianFamily super.from,
     required String super.argument,
   }) : super(
@@ -471,7 +470,7 @@ String _$ticketsByTechnicianHash() =>
 
 final class TicketsByTechnicianFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<CustomerTicket>>, String> {
-  const TicketsByTechnicianFamily._()
+  TicketsByTechnicianFamily._()
     : super(
         retry: null,
         name: r'ticketsByTechnicianProvider',
@@ -492,7 +491,7 @@ final class TicketsByTechnicianFamily extends $Family
 /// Provider for tickets by customer
 
 @ProviderFor(ticketsByCustomer)
-const ticketsByCustomerProvider = TicketsByCustomerFamily._();
+final ticketsByCustomerProvider = TicketsByCustomerFamily._();
 
 /// Provider for tickets by customer
 
@@ -507,7 +506,7 @@ final class TicketsByCustomerProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for tickets by customer
-  const TicketsByCustomerProvider._({
+  TicketsByCustomerProvider._({
     required TicketsByCustomerFamily super.from,
     required String super.argument,
   }) : super(
@@ -557,7 +556,7 @@ String _$ticketsByCustomerHash() => r'751610ea219b7892070f2387be096bc119eb89e3';
 
 final class TicketsByCustomerFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<CustomerTicket>>, String> {
-  const TicketsByCustomerFamily._()
+  TicketsByCustomerFamily._()
     : super(
         retry: null,
         name: r'ticketsByCustomerProvider',
@@ -578,7 +577,7 @@ final class TicketsByCustomerFamily extends $Family
 /// Provider for ticket search
 
 @ProviderFor(ticketSearch)
-const ticketSearchProvider = TicketSearchFamily._();
+final ticketSearchProvider = TicketSearchFamily._();
 
 /// Provider for ticket search
 
@@ -593,7 +592,7 @@ final class TicketSearchProvider
         $FutureModifier<List<CustomerTicket>>,
         $FutureProvider<List<CustomerTicket>> {
   /// Provider for ticket search
-  const TicketSearchProvider._({
+  TicketSearchProvider._({
     required TicketSearchFamily super.from,
     required String super.argument,
   }) : super(
@@ -643,7 +642,7 @@ String _$ticketSearchHash() => r'8ec74c3c8107c1a644544936b9c082d436345cc3';
 
 final class TicketSearchFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<CustomerTicket>>, String> {
-  const TicketSearchFamily._()
+  TicketSearchFamily._()
     : super(
         retry: null,
         name: r'ticketSearchProvider',
@@ -664,7 +663,7 @@ final class TicketSearchFamily extends $Family
 /// Provider for paginated tickets
 
 @ProviderFor(paginatedTickets)
-const paginatedTicketsProvider = PaginatedTicketsFamily._();
+final paginatedTicketsProvider = PaginatedTicketsFamily._();
 
 /// Provider for paginated tickets
 
@@ -679,7 +678,7 @@ final class PaginatedTicketsProvider
         $FutureModifier<Map<String, dynamic>>,
         $FutureProvider<Map<String, dynamic>> {
   /// Provider for paginated tickets
-  const PaginatedTicketsProvider._({
+  PaginatedTicketsProvider._({
     required PaginatedTicketsFamily super.from,
     required ({
       int offset,
@@ -765,7 +764,7 @@ final class PaginatedTicketsFamily extends $Family
             String? customerId,
           })
         > {
-  const PaginatedTicketsFamily._()
+  PaginatedTicketsFamily._()
     : super(
         retry: null,
         name: r'paginatedTicketsProvider',
@@ -802,7 +801,7 @@ final class PaginatedTicketsFamily extends $Family
 /// Provider for fetching media images as Uint8List
 
 @ProviderFor(mediaImages)
-const mediaImagesProvider = MediaImagesFamily._();
+final mediaImagesProvider = MediaImagesFamily._();
 
 /// Provider for fetching media images as Uint8List
 
@@ -817,7 +816,7 @@ final class MediaImagesProvider
         $FutureModifier<Map<String, Uint8List>>,
         $FutureProvider<Map<String, Uint8List>> {
   /// Provider for fetching media images as Uint8List
-  const MediaImagesProvider._({
+  MediaImagesProvider._({
     required MediaImagesFamily super.from,
     required List<String> super.argument,
   }) : super(
@@ -871,7 +870,7 @@ final class MediaImagesFamily extends $Family
           FutureOr<Map<String, Uint8List>>,
           List<String>
         > {
-  const MediaImagesFamily._()
+  MediaImagesFamily._()
     : super(
         retry: null,
         name: r'mediaImagesProvider',
@@ -892,7 +891,7 @@ final class MediaImagesFamily extends $Family
 /// Provider for fetching a single image as Uint8List
 
 @ProviderFor(singleMediaImage)
-const singleMediaImageProvider = SingleMediaImageFamily._();
+final singleMediaImageProvider = SingleMediaImageFamily._();
 
 /// Provider for fetching a single image as Uint8List
 
@@ -905,7 +904,7 @@ final class SingleMediaImageProvider
         >
     with $FutureModifier<Uint8List?>, $FutureProvider<Uint8List?> {
   /// Provider for fetching a single image as Uint8List
-  const SingleMediaImageProvider._({
+  SingleMediaImageProvider._({
     required SingleMediaImageFamily super.from,
     required String super.argument,
   }) : super(
@@ -954,7 +953,7 @@ String _$singleMediaImageHash() => r'6a55a43aaa0ec65ef3d1f16d1804b806348dd8fd';
 
 final class SingleMediaImageFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<Uint8List?>, String> {
-  const SingleMediaImageFamily._()
+  SingleMediaImageFamily._()
     : super(
         retry: null,
         name: r'singleMediaImageProvider',
@@ -975,7 +974,7 @@ final class SingleMediaImageFamily extends $Family
 /// Provider for getting media preview URL
 
 @ProviderFor(mediaPreviewUrl)
-const mediaPreviewUrlProvider = MediaPreviewUrlFamily._();
+final mediaPreviewUrlProvider = MediaPreviewUrlFamily._();
 
 /// Provider for getting media preview URL
 
@@ -983,7 +982,7 @@ final class MediaPreviewUrlProvider
     extends $FunctionalProvider<String, String, String>
     with $Provider<String> {
   /// Provider for getting media preview URL
-  const MediaPreviewUrlProvider._({
+  MediaPreviewUrlProvider._({
     required MediaPreviewUrlFamily super.from,
     required String super.argument,
   }) : super(
@@ -1040,7 +1039,7 @@ String _$mediaPreviewUrlHash() => r'4e2df2ac4c0955f40ae878379b71ac1c0b8abb61';
 
 final class MediaPreviewUrlFamily extends $Family
     with $FunctionalFamilyOverride<String, String> {
-  const MediaPreviewUrlFamily._()
+  MediaPreviewUrlFamily._()
     : super(
         retry: null,
         name: r'mediaPreviewUrlProvider',
@@ -1061,7 +1060,7 @@ final class MediaPreviewUrlFamily extends $Family
 /// Provider for getting media view URL
 
 @ProviderFor(mediaViewUrl)
-const mediaViewUrlProvider = MediaViewUrlFamily._();
+final mediaViewUrlProvider = MediaViewUrlFamily._();
 
 /// Provider for getting media view URL
 
@@ -1069,7 +1068,7 @@ final class MediaViewUrlProvider
     extends $FunctionalProvider<String, String, String>
     with $Provider<String> {
   /// Provider for getting media view URL
-  const MediaViewUrlProvider._({
+  MediaViewUrlProvider._({
     required MediaViewUrlFamily super.from,
     required String super.argument,
   }) : super(
@@ -1126,7 +1125,7 @@ String _$mediaViewUrlHash() => r'b99f54a096794dfb6c707d4f211a14b6d8ef57c0';
 
 final class MediaViewUrlFamily extends $Family
     with $FunctionalFamilyOverride<String, String> {
-  const MediaViewUrlFamily._()
+  MediaViewUrlFamily._()
     : super(
         retry: null,
         name: r'mediaViewUrlProvider',

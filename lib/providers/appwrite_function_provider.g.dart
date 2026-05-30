@@ -10,11 +10,11 @@ part of 'appwrite_function_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteFunction)
-const appwriteFunctionProvider = AppwriteFunctionProvider._();
+final appwriteFunctionProvider = AppwriteFunctionProvider._();
 
 final class AppwriteFunctionProvider
     extends $NotifierProvider<AppwriteFunction, Functions> {
-  const AppwriteFunctionProvider._()
+  AppwriteFunctionProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteFunction extends $Notifier<Functions> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Functions, Functions>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteFunction extends $Notifier<Functions> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

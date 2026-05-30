@@ -1,6 +1,6 @@
 class AppwriteConfig {
   // Project Configuration
-  static const String projectId = '689d62ec002307011781';
+  static const String projectId = '693ead8c863c4f16ac8f';
   static const String projectName = 'Equipment Management System';
 
   // Database Configuration

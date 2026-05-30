@@ -10,11 +10,11 @@ part of 'appwrite_avatar_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteAvatar)
-const appwriteAvatarProvider = AppwriteAvatarProvider._();
+final appwriteAvatarProvider = AppwriteAvatarProvider._();
 
 final class AppwriteAvatarProvider
     extends $NotifierProvider<AppwriteAvatar, Avatars> {
-  const AppwriteAvatarProvider._()
+  AppwriteAvatarProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteAvatar extends $Notifier<Avatars> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Avatars, Avatars>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteAvatar extends $Notifier<Avatars> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

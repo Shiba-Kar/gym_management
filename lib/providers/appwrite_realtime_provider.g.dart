@@ -10,11 +10,11 @@ part of 'appwrite_realtime_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteRealtime)
-const appwriteRealtimeProvider = AppwriteRealtimeProvider._();
+final appwriteRealtimeProvider = AppwriteRealtimeProvider._();
 
 final class AppwriteRealtimeProvider
     extends $NotifierProvider<AppwriteRealtime, Realtime> {
-  const AppwriteRealtimeProvider._()
+  AppwriteRealtimeProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteRealtime extends $Notifier<Realtime> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Realtime, Realtime>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteRealtime extends $Notifier<Realtime> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

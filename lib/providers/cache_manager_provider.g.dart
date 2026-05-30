@@ -10,11 +10,11 @@ part of 'cache_manager_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(CacheManager)
-const cacheManagerProvider = CacheManagerProvider._();
+final cacheManagerProvider = CacheManagerProvider._();
 
 final class CacheManagerProvider
     extends $NotifierProvider<CacheManager, CachedImageBase64Manager> {
-  const CacheManagerProvider._()
+  CacheManagerProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$CacheManager extends $Notifier<CachedImageBase64Manager> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref =
         this.ref as $Ref<CachedImageBase64Manager, CachedImageBase64Manager>;
     final element =
@@ -59,6 +58,6 @@ abstract class _$CacheManager extends $Notifier<CachedImageBase64Manager> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

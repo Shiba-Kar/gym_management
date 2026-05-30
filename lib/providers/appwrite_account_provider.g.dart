@@ -10,11 +10,11 @@ part of 'appwrite_account_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteAccount)
-const appwriteAccountProvider = AppwriteAccountProvider._();
+final appwriteAccountProvider = AppwriteAccountProvider._();
 
 final class AppwriteAccountProvider
     extends $NotifierProvider<AppwriteAccount, Account> {
-  const AppwriteAccountProvider._()
+  AppwriteAccountProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteAccount extends $Notifier<Account> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<Account, Account>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteAccount extends $Notifier<Account> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

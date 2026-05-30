@@ -137,3 +137,5 @@ used.
 
 set APPWRITE_API_KEY=standard_9e7e234018513e25d638dd3fa61b938e13deccbf092fdbe9ac39e0ed84729e6d12020f02d2f22da1a7e23a750f53c53dabf390cdb11350b8a969fbf5b1be63998618bba35eb97a907df87663890d3a9b16ea6298da71ab5b5c59dbcd11b1ca2ab2f7bc0efa1b91d68503b70763b69607d640a01f054685c88d344a71027a985f set APPWRITE_PROJECT_ID=683daf37002395b920e2 set APPWRITE_ENDPOINT=https://api.karsmiths.com/v1
 ```
+
+appwrite projects create --project-id 689d62ec002307011781 --name Equipment Management System --team-id 

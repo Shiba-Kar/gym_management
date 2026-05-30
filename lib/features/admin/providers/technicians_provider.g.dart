@@ -10,11 +10,11 @@ part of 'technicians_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(Technicians)
-const techniciansProvider = TechniciansProvider._();
+final techniciansProvider = TechniciansProvider._();
 
 final class TechniciansProvider
     extends $AsyncNotifierProvider<Technicians, List<Profile>> {
-  const TechniciansProvider._()
+  TechniciansProvider._()
     : super(
         from: null,
         argument: null,
@@ -40,7 +40,6 @@ abstract class _$Technicians extends $AsyncNotifier<List<Profile>> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<AsyncValue<List<Profile>>, List<Profile>>;
     final element =
         ref.element
@@ -50,6 +49,6 @@ abstract class _$Technicians extends $AsyncNotifier<List<Profile>> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

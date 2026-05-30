@@ -17,7 +17,7 @@ part of 'technician_tickets_provider.dart';
 /// - Profile fetching for customers and technicians
 
 @ProviderFor(TechnicianTickets)
-const technicianTicketsProvider = TechnicianTicketsProvider._();
+final technicianTicketsProvider = TechnicianTicketsProvider._();
 
 /// Technician tickets provider for managing tickets assigned to the current technician
 ///
@@ -35,7 +35,7 @@ final class TechnicianTicketsProvider
   /// - Real-time updates for assigned tickets
   /// - Ticket status management
   /// - Profile fetching for customers and technicians
-  const TechnicianTicketsProvider._()
+  TechnicianTicketsProvider._()
     : super(
         from: null,
         argument: null,
@@ -54,7 +54,7 @@ final class TechnicianTicketsProvider
   TechnicianTickets create() => TechnicianTickets();
 }
 
-String _$technicianTicketsHash() => r'd27a8439b2c97eff29bab6935a6f2f806f5e5d7b';
+String _$technicianTicketsHash() => r'5d1d7f57f0631730db1a74f42b1ecf2036f5acca';
 
 /// Technician tickets provider for managing tickets assigned to the current technician
 ///
@@ -70,7 +70,6 @@ abstract class _$TechnicianTickets
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref =
         this.ref
             as $Ref<AsyncValue<List<CustomerTicket>>, List<CustomerTicket>>;
@@ -85,6 +84,6 @@ abstract class _$TechnicianTickets
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

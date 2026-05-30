@@ -10,11 +10,11 @@ part of 'admin_stats_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AdminStatsP)
-const adminStatsPProvider = AdminStatsPProvider._();
+final adminStatsPProvider = AdminStatsPProvider._();
 
 final class AdminStatsPProvider
     extends $AsyncNotifierProvider<AdminStatsP, AdminStats> {
-  const AdminStatsPProvider._()
+  AdminStatsPProvider._()
     : super(
         from: null,
         argument: null,
@@ -33,14 +33,13 @@ final class AdminStatsPProvider
   AdminStatsP create() => AdminStatsP();
 }
 
-String _$adminStatsPHash() => r'3b025257c3eec2a9c9b8ec17e4ab7f80847f3335';
+String _$adminStatsPHash() => r'da04aafa7ba35bfa634e62763e75e0d3da0eae91';
 
 abstract class _$AdminStatsP extends $AsyncNotifier<AdminStats> {
   FutureOr<AdminStats> build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<AsyncValue<AdminStats>, AdminStats>;
     final element =
         ref.element
@@ -50,6 +49,6 @@ abstract class _$AdminStatsP extends $AsyncNotifier<AdminStats> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }

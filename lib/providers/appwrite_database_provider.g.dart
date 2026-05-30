@@ -10,11 +10,11 @@ part of 'appwrite_database_provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppwriteDatabase)
-const appwriteDatabaseProvider = AppwriteDatabaseProvider._();
+final appwriteDatabaseProvider = AppwriteDatabaseProvider._();
 
 final class AppwriteDatabaseProvider
     extends $NotifierProvider<AppwriteDatabase, TablesDB> {
-  const AppwriteDatabaseProvider._()
+  AppwriteDatabaseProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,7 +48,6 @@ abstract class _$AppwriteDatabase extends $Notifier<TablesDB> {
   @$mustCallSuper
   @override
   void runBuild() {
-    final created = build();
     final ref = this.ref as $Ref<TablesDB, TablesDB>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AppwriteDatabase extends $Notifier<TablesDB> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    element.handleCreate(ref, build);
   }
 }
