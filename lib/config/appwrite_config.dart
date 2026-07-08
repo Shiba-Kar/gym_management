@@ -21,6 +21,8 @@ class AppwriteConfig {
 
   // API Endpoints (replace with your Appwrite instance URL)
   static const String endpoint = 'https://api.karsmiths.com/v1';
+  static const String tracesEndpoint =
+      'https://otel.signoz.karsmiths.com/v1/traces';
 
   // Auth Configuration
   static const int sessionDuration = 31536000; // 1 year in seconds

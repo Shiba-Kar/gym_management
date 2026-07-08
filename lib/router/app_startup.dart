@@ -1,3 +1,4 @@
+import 'package:gym_management/providers/signoz_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../features/auth/providers/providers.dart';
@@ -6,6 +7,9 @@ part 'app_startup.g.dart';
 
 @Riverpod(keepAlive: false)
 Future<void> appStartup(Ref ref) async {
+  // Initialize OpenTelemetry traces, metrics, and error hooks
+  initOpenTelemetry();
+
   ref.onDispose(() {
     ref.invalidate(authProvider);
     // ref.invalidate(interestProvider);

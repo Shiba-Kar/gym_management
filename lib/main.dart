@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:gym_management/app.dart';
 import 'package:gym_management/config/utils.dart';
 import 'package:gym_management/firebase_options.dart';
+import 'package:gym_management/providers/signoz_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -23,9 +24,11 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 bool isFlutterLocalNotificationsInitialized = false;
 //ॐ ☸ ✟ ﷲ ☬ ☯︎
 void main() async {
+  appStartTimestamp = DateTime.now().millisecondsSinceEpoch;
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   !kIsWeb ? FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding) : null;
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
   // await Hive.initFlutter();
 
   // Hive.registerAdapter(SpaceAdapter());
@@ -42,5 +45,12 @@ void main() async {
 
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // !kIsWeb ? await _checkPermissions() : null;
-  runApp(ProviderScope(child: RootAppWidget()));
+  runApp(
+    ProviderScope(
+      observers: [
+        OtelProviderObserver(),
+      ],
+      child: const RootAppWidget(),
+    ),
+  );
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gym_management/providers/signoz_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'config/theme.dart';
@@ -54,7 +55,16 @@ class AppStartupWidget extends ConsumerWidget {
         onRetry: () => ref.invalidate(appStartupProvider),
       ),
       // 6. success - now load the main app
-      data: (_) => onLoaded,
+      data: (_) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final timestamp = appStartTimestamp;
+          if (timestamp != null) {
+            ref.read(otelTracerProvider).traceAppStartup(timestamp);
+            appStartTimestamp = null;
+          }
+        });
+        return onLoaded;
+      },
     );
   }
 }

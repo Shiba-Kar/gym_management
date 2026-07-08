@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gym_management/config/utils.dart';
 import 'package:gym_management/features/auth/providers/providers.dart';
+import 'package:gym_management/providers/signoz_provider.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:go_router/go_router.dart';
@@ -35,6 +36,11 @@ GoRouter router(Ref ref) {
     initialLocation: const CustomersRoute().location,
     routes: $appRoutes,
     redirect: (context, state) => _handleRedirect(ref, state),
+    observers: [
+      OtelNavigationObserver(
+        tracer: ref.read(otelTracerProvider),
+      ),
+    ],
   );
 }
 
